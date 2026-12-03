@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="vip-ver" content="9.9.18">
+<meta name="vip-ver" content="9.9.19">
 <meta name="theme-color" content="#4338ca" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0d17" media="(prefers-color-scheme: dark)">
 <script>try{var d=document.documentElement,g=localStorage.getItem("vip3-gate"),r=localStorage.getItem("vip3-rt");if(g!=="\"2\""||!r||r==="\"\"")d.className+=" locked"}catch(e){document.documentElement.className+=" locked"}</script>
@@ -282,6 +282,29 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <div class="stp"><button type="button" class="g" data-a="shstep" data-id="-0.5" aria-label="Меньше на полчаса">−</button><div class="stv"><input id="dshh" inputmode="decimal" autocomplete="off" aria-label="Часов отработано"><span>ч</span></div><button type="button" class="g" data-a="shstep" data-id="0.5" aria-label="Больше на полчаса">＋</button></div>
 <div class="chips wrap" id="dshq" style="margin-top:10px"></div><div class="small shm" id="dshm" aria-live="polite"></div>
 <div class="acts"><button class="p" id="dshp" data-a="shsave">Записать смену</button><button class="d" id="dshd" data-a="shdel">Удалить смену</button><button class="g" data-a="close">Отмена</button></div></dialog>
+<dialog id="dbk" class="bkd" aria-labelledby="bkh">
+<div class="bkd-h"><h2 id="bkh">🍽 Бланк банкета</h2><button type="button" class="g" id="bkmg" data-a="mnmgr" hidden aria-label="Редактировать меню">⚙ Меню</button><button type="button" class="g bkcl" data-a="bkclose" aria-label="Закрыть бланк">✕</button></div>
+<div class="bkd-b">
+<div class="bkd-f">
+<label class="fl"><span>📅 Дата банкета</span><button type="button" class="dp" id="bkdt" data-dp data-title="Дата банкета" value="" aria-label="Дата банкета" aria-haspopup="dialog">Выберите дату</button></label>
+<div class="small" id="bkdtn" hidden>Дату можно изменить во вкладке «✎ Изменить».</div>
+<label class="fl"><span>Название / повод</span><input id="bkt" maxlength="80" placeholder="Например, свадьба Ивановых" autocomplete="off"></label>
+<div class="row2"><label class="fl"><span>🕐 Начало</span><input id="bks" data-tm inputmode="numeric" maxlength="5" placeholder="18:00" autocomplete="off" enterkeyhint="next" aria-label="Время начала"></label><label class="fl"><span>👥 Гостей</span><input id="bkg" inputmode="numeric" placeholder="0" autocomplete="off"></label></div>
+<details class="bkmore" id="bkmore"><summary>📍 Зал и заметки</summary><label class="fl"><span>📍 Зал / место</span><input id="bkp" maxlength="60" placeholder="Например, большой зал" autocomplete="off"></label><label class="fl"><span>📝 Заметки</span><textarea id="bkn" rows="2" maxlength="400" placeholder="Пожелания гостей, аллергии…"></textarea></label></details>
+</div>
+<div class="bkd-s"><div class="seg" id="bktabs"><button type="button" data-a="bktab" data-id="menu">🍽 Меню</button><button type="button" data-a="bktab" data-id="sel">✅ Состав<b id="bkcn"></b></button></div>
+<div id="bkmt"><input id="bkq" type="search" placeholder="🔎 Найти блюдо…" autocomplete="off" aria-label="Поиск по меню" enterkeyhint="search"><div class="chips bkch" id="bkch"></div></div></div>
+<div id="bkml"></div><div id="bksel" hidden></div>
+</div>
+<div class="bkd-ft"><div class="bksum" id="bksum" aria-live="polite"></div><button type="button" class="p" id="bksv" data-a="bksave">Сохранить</button></div></dialog>
+<dialog id="dmn" class="bkd" aria-labelledby="mnh">
+<div class="bkd-h"><h2 id="mnh">⚙ Меню банкетов</h2><button type="button" class="g bkcl" data-a="mnclose" aria-label="Закрыть">✕</button></div>
+<div class="bkd-b"><div class="small" id="mninfo" style="margin:0 0 8px"></div>
+<div class="acts mntl" style="margin-top:0"><button type="button" class="g" data-a="mnimp">⬇ Загрузить из файла</button><button type="button" class="g" data-a="mnreset">↺ Стандартное меню</button></div>
+<input type="file" id="mnfile" accept=".json,application/json" hidden>
+<div class="small" style="margin:8px 0">Файл — «Резервная копия (JSON)» с сайта предзаказов (цены не переносятся). Цех блюда решает, в какой группе оно стоит в «Заготовках».</div>
+<input id="mnq" type="search" placeholder="🔎 Найти блюдо…" autocomplete="off" aria-label="Поиск по меню">
+<div id="mnl"></div></div></dialog>
 <dialog id="dsv"><h2>Время подачи</h2><div class="small" id="svn" style="margin:0 0 10px;font-weight:700"></div><input id="svt" data-tm inputmode="numeric" maxlength="5" placeholder="19:30" autocomplete="off" enterkeyhint="done" aria-label="Время подачи"><div class="lbl" style="margin:12px 0 6px">Быстрый выбор</div><div class="chips wrap" id="svq"></div><div class="acts"><button class="p" data-a="svsave">Сохранить</button><button class="g" data-a="close">Отмена</button><button class="d" data-a="svclr">Убрать</button></div></dialog>
 <dialog id="dgs"><h2>Сколько гостей?</h2><input id="gsn" inputmode="numeric" placeholder="например, 80" autocomplete="off"><div class="small">Все заготовки «по числу гостей» в этот день пересчитаются автоматически.</div><div class="acts"><button class="p" data-a="gstsave">Сохранить</button><button class="g" data-a="close">Отмена</button></div></dialog>
 <dialog id="dpid" class="pidd" aria-labelledby="pidh"><h2 id="pidh">Пароль</h2><div class="small" style="margin:0 0 8px">Введите свой пароль. Он запомнится на этом телефоне — повторно вводить не придётся.</div><form id="pidf" autocomplete="on" onsubmit="return false"><input id="pidv" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Пароль" enterkeyhint="go"><div class="pide" id="pide" role="alert"></div><div class="acts"><button class="g" type="button" data-a="pidno">Отмена</button><button class="p" type="submit" id="pidgo" data-a="pidgo">Войти</button></div></form></dialog>
