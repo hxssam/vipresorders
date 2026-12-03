@@ -3,7 +3,7 @@ if(!window.HTMLDialogElement||typeof HTMLDialogElement.prototype.showModal!=='fu
 const CFG=Object.assign({dbUrl:'',projectId:'',apiKey:'',adminEmail:'admin@vip.local'},window.CONFIG||{});
 const NOCFG=!(CFG.dbUrl||CFG.projectId)||!CFG.apiKey,DEMO=NOCFG&&CFG.demo===true;let DB=String(CFG.dbUrl||'').replace(/\/+$/,'');
 const $=s=>document.querySelector(s),on=(s,t,...a)=>{const e=document.querySelector(s);if(e)e.addEventListener(t,...a)},dialogOpen=id=>$(id).hasAttribute('open'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),cssEsc=s=>window.CSS&&CSS.escape?CSS.escape(String(s)):String(s).replace(/[^a-zA-Z0-9_-]/g,'\\$&');
-const VER='9.9.20';
+const VER='9.9.21';
 if(!window.__vipHeal)window.__vipHeal=why=>{try{const n=Date.now(),l=+localStorage.getItem('vip3-heal')||0;if(why!=='manual'&&n-l<6e5)return;localStorage.setItem('vip3-heal',String(n))}catch{}
 fetch('manifest.webmanifest?vh='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;const P=[];try{if(navigator.serviceWorker)P.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(x=>x.unregister()))))}catch{}try{if(window.caches)P.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch{}return Promise.all(P.map(p=>p.catch(()=>{})))}).then(()=>Promise.all(['./','app.js','styles.css','config.js'].map(f=>fetch(f,{cache:'reload'}).catch(()=>{})))).then(()=>location.reload(),()=>{if(why==='manual')location.reload()})};
 try{const mv=document.querySelector('meta[name=vip-ver]'),cv=getComputedStyle(document.documentElement).getPropertyValue('--vip-ver').replace(/["'\s]/g,'');if((!mv||mv.content!==VER||cv!==VER)&&window.__vipHeal)window.__vipHeal('ver')}catch{}
@@ -414,7 +414,7 @@ const MENU_SEED=[
 ['c08',"Добавки к пицце",'p',["Ростбиф (добавка к пицце)", "Буженина (добавка к пицце)", "Ветчина (добавка к пицце)", "Бекон (добавка к пицце)", "Пепперони (добавка к пицце)", "Филе куриное (добавка к пицце)", "Помидоры (добавка к пицце)", "Шампиньоны (добавка к пицце)", "Лук красный (добавка к пицце)", "Сыр дор блю (добавка к пицце)", "Ананас (добавка к пицце)"]],
 ['c09',"Десерты",'d',["Фруктовая ваза", "Мороженое", "Десерты в ассортименте"]],
 ['c10',"Соусы",'o',["Соус чесночный", "Соус барбекю", "Соус сырный", "Соус сладкий чили", "Соус терияки"]]];
-let bgrp=LS.get('vip3-bgrp','t')==='st'?'st':'t',MNM=null,MNV=-1,bqLastSel='',bqTouch=0;
+let bgrp=LS.get('vip3-bgrp','t')==='st'?'st':'t',MNM=null,MNV=-1,bqLastSel='',bqTouch=0,TTX=new Set((()=>{try{const a=JSON.parse(LS.get('vip3-ttx','[]'));return Array.isArray(a)?a.filter(x=>typeof x==='string').slice(0,200):[]}catch(e){return[]}})()),TTXE=TTX;
 function mnStId(v){return MN_ST.some(x=>x[0]===v)?v:'o'}
 function mnStGuess(n){n=String(n||'').toLowerCase().replace(/ё/g,'е');
 if(/пицц/.test(n))return'p';
@@ -2396,8 +2396,21 @@ function ttUnit(u){u=String(u||'').toLowerCase().replace(/\.$/,'');return u?(TT_
 function ttCount(t){const m=/^\s*(\d+(?:[.,]\d+)?)/.exec(String(t&&t.q||''));const n=m?Number(m[1].replace(',','.')):0;return n>0&&n<=100000?Math.round(n*100)/100:0}
 function ttFmt(v,u){if(!(v>0))return'';let x=v,un=u||'шт';if(un==='г'&&x>=1000){x/=1000;un='кг'}else if(un==='мл'&&x>=1000){x/=1000;un='л'}const f=(un==='г'||un==='мл')?10:100,r=Math.round(x*f)/f;return fmtQ(r)+' '+un}
 function ttPlace(D,ld){const L=Math.max(TT_LEAD,Number(ld)||0),p=dAdd(-L,D),t=dAdd(0);return p<t?t:p}
-// 9.9.15: один блок на блюдо и дату банкета — одинаковое блюдо из разных банкетов (на одну дату) собирается вместе
-function ttBKey(t){return fnv36(String(t.tk||'')+'|'+String(t.tkd||''))}
+// 9.9.21: один блок на БЛЮДО — одинаковое блюдо из выбранных банкетов (хоть на разные даты) считается вместе, одной суммой
+function ttBKey(t){return fnv36(String(t.tk||''))}
+// выбор банкетов для общей заготовки: TTX — исключённые («дата|id»). TTXE — действующий набор (если банкет один — исключать нечего)
+function ttXk(z){return String(z.tkd||'')+'|'+String(z.tkb==null?'':z.tkb)}
+function ttInc(z){return!TTXE.has(ttXk(z))}
+function ttxSave(){const lo=dAdd(-2);try{LS.set('vip3-ttx',JSON.stringify([...TTX].filter(k=>k.slice(0,10)>=lo).slice(0,200)))}catch(e){}}
+const TTXP=['#0ea5e9','#f97316','#22c55e','#a855f7','#ec4899','#eab308','#14b8a6','#ef4444'];
+// банкеты, у которых есть компоненты ТТК в списке: по дате и времени; цвет — по месту среди всех (не меняется при выборе)
+function ttBq(all){const m=new Map();all.forEach(z=>{const k=ttXk(z);let y=m.get(k);if(!y){const b=z.tkd&&z.tkb!=null&&z.tkb!==''?bqFind(z.tkd,String(z.tkb)):null;y={k,d:z.tkd||'',id:String(z.tkb==null?'':z.tkb),b,s:new Set(),pt:0,dn:0,n:0,tm:b&&okTm(b.time)?b.time:''};m.set(k,y)}
+const sk=String(z.tks||z.id);if(!y.s.has(sk)){y.s.add(sk);y.pt+=Number(z.tkc)||0}y.n++;if(z.done)y.dn++});
+const a=[...m.values()].sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:kX(p.tm)-kX(q.tm)||(p.k<q.k?-1:1));a.forEach((y,i)=>{y.col=TTXP[i%TTXP.length];y.nm=y.b?ttFio(bqName(y.b,bqList(y.d))):'банкет удалён'});return a}
+function ttPick(bq){if(!bq.length)return'';const nw=x=>'<span class="nw">'+x+'</span>',sub=y=>[nw(esc(day(y.d))),y.tm?nw('🕐 '+y.tm):'',y.b&&Number(y.b.guests)>0?nw('👥 '+esc(String(y.b.guests))):''].filter(Boolean).join(' · ');
+if(bq.length<2){const y=bq[0];return `<div class="ttx1" style="--bc:${y.col}"><i class="bqd"></i><b>${esc(y.nm)}</b><span>${sub(y)}</span></div>`}
+const on=bq.filter(y=>!TTX.has(y.k)),gu=on.reduce((a,y)=>a+(Number(y.b&&y.b.guests)||0),0);
+return `<div class="ttx"><div class="ttx-t"><b>🎯 Готовим для банкетов</b><span>выбрано ${on.length} из ${bq.length}${gu?' · 👥 '+gu:''}</span></div>`+bq.map(y=>{const o=!TTX.has(y.k);return `<button type="button" class="ttx-b${o?' on':''}" data-a="ttx" data-id="${esc(y.k)}" role="checkbox" aria-checked="${o}" style="--bc:${y.col}"><span class="ttx-c" aria-hidden="true">${o?'✓':''}</span><span class="ttx-n"><b>${esc(y.nm)}</b><small>${sub(y)}</small></span><span class="ttx-p"><b>${esc(fmtQ(y.pt))}</b><small>порц.</small></span><i class="ttx-r">${y.dn}/${y.n}</i></button>`}).join('')+`<div class="ttx-q"><button type="button" class="g" data-a="ttxall" data-id="all">☑ Все</button><button type="button" class="g" data-a="ttxall" data-id="near">⏱ Только ближайший</button></div></div>`}
 function ttList(){const d=DATA.ttk&&typeof DATA.ttk==='object'&&DATA.ttk.d&&typeof DATA.ttk.d==='object'?DATA.ttk.d:{};
 return Object.entries(d).filter(([id,v])=>v&&typeof v==='object'&&v.n).map(([id,v])=>({id,n:String(v.n),c:String(v.c||''),ld:Math.max(0,Math.min(14,Math.round(Number(v.ld)||0))),nt:String(v.nt||''),o:Number(v.o)||0,
 i:Object.entries(v.i&&typeof v.i==='object'?v.i:{}).filter(([k,x])=>x&&typeof x==='object'&&x.n&&Number(x.q)>0).map(([k,x])=>({id:k,n:String(x.n),q:Number(x.q),u:String(x.u||'шт'),o:Number(x.o)||0})).sort((a,b)=>a.o-b.o||(a.id<b.id?-1:1))})).sort((a,b)=>a.o-b.o||COL.compare(a.n,b.n))}
@@ -2451,52 +2464,53 @@ toast('🧹 Блюд уже нет в банкете — убрано загот
 function ttFio(s){const w=String(s||'').trim().split(/\s+/);return w.length===3&&w.every(q=>/^[А-ЯЁ][а-яё-]+$/.test(q))?w[0]+' '+w[1][0]+'. '+w[2][0]+'.':String(s||'').trim()}
 function ttBqL(z){const b=z&&z.tkd&&z.tkb!=null&&z.tkb!==''?bqFind(z.tkd,String(z.tkb)):null;return b?ttFio(bqName(b,bqList(z.tkd))):''}
 function ttOpen(k,n,fin){return TT.open.has(k)?true:TT.shut.has(k)?false:TT.def!==null?TT.def:fin?false:n<=4}
-function ttIds(k){const kk=String(k),i=kk.indexOf('~'),bk=i<0?kk:kk.slice(0,i),ch=i<0?'':kk.slice(i+1);return Object.entries(dm()).filter(([id,t])=>t&&t.tk&&(bk.startsWith('P_')?'P_'+fnv36(ttPk(t.t))===bk:ttBKey(t)===bk)&&(!ch||fnv36(nt(t.t))===ch)).map(([id])=>id)}
+function ttIds(k){const kk=String(k),i=kk.indexOf('~'),bk=i<0?kk:kk.slice(0,i),ch=i<0?'':kk.slice(i+1);return Object.entries(dm()).filter(([id,t])=>t&&t.tk&&ttInc(t)&&(bk.startsWith('P_')?'P_'+fnv36(ttPk(t.t))===bk:ttBKey(t)===bk)&&(!ch||fnv36(nt(t.t))===ch)).map(([id])=>id)}
 function ttCk(k,fin,ic){return `<button class="ttk-ck${fin?' on':''}" data-a="ttdone" data-id="${k}" aria-pressed="${fin}" aria-label="${fin?'Снять отметку «готово»':'Отметить: всё приготовлено'}">${fin?'✓':''}</button>`}
 function ttSelRow(t,pmx){const on=MS.sel.has(t.id);return `<div class="pr ms${on?' sel':''}" data-a="mssel" data-id="${esc(t.id)}" role="checkbox" aria-checked="${on}"><span class="msc" aria-hidden="true">${on?'✓':''}</span><div class="pn"><b>${esc(t.t)}</b><div class="pm">${pmx(t)}</div></div></div>`}
 // 9.9.16: «приготовлено N из M порций» — одна отметка на блюдо раскладывает готовность на все компоненты (и на все банкеты)
-function ttPM(rows){const s=new Set();let M=0;rows.forEach(z=>{const k=String(z.tkb==null?'':z.tkb)+'|'+String(z.tks||z.id);if(!s.has(k)){s.add(k);M+=Number(z.tkc)||0}});return Math.round(M*100)/100}
+function ttPM(rows){const s=new Set();let M=0;rows.forEach(z=>{const k=String(z.tkd||'')+'|'+String(z.tkb==null?'':z.tkb)+'|'+String(z.tks||z.id);if(!s.has(k)){s.add(k);M+=Number(z.tkc)||0}});return Math.round(M*100)/100}
 function ttPd(n,N,M){return Math.round(n*N/M*100)/100}
 function ttPst(rows){const M=ttPM(rows);if(!(M>0))return null;const ar=rows.filter(z=>!z.done&&qtyN(z,pd));if(!ar.length)return null;
 let N=0;for(const z of ar){if(Number(z.pp)>0){N=Number(z.pp);break}}if(N>M)N=M;
 const ok=ar.every(z=>{const q=qtyN(z,pd);return Math.abs((Number(z.dq)||0)-(N>0?ttPd(q.n,N,M):0))<=0.011});
 return{M,N:ok?N:0,mixed:!ok}}
 function ttFr(z){if(z.done)return 1;const p=dqPart(z,pd);return p?p.dq/p.n:0}
-function ttBoxes(list,r,pmx){if(!list.length)return'';const vw=ttView(),g=new Map();
+function ttBoxes(all,r,pmx){if(!all.length)return'';const vw=ttView(),g=new Map(),bq=ttBq(all);TTXE=bq.length<2?new Set():TTX;const list=all.filter(ttInc),pick=ttPick(bq);
+if(!list.length)return pick+'<div class="em">Отметьте хотя бы один банкет выше.</div>';
 list.forEach(t=>{const k=ttBKey(t);let x=g.get(k);if(!x){x={k,t,rows:[]};g.set(k,x)}x.rows.push(t)});
 const bs=[...g.values()].sort((a,b)=>(a.t.tkd||'')<(b.t.tkd||'')?-1:(a.t.tkd||'')>(b.t.tkd||'')?1:Math.min(...a.rows.map(z=>z.c||0))-Math.min(...b.rows.map(z=>z.c||0)));
 const dBq=new Map();list.forEach(z=>{const d=z.tkd||'';let q=dBq.get(d);if(!q)dBq.set(d,q=new Set());q.add(String(z.tkb==null?'':z.tkb))});const mbd=d=>(dBq.get(d||'')||new Set()).size>1,sel=MS.k==='tk',today=dAdd(0);
-const nby=new Map(ttList().map(d=>[d.id,d.nt])),ob=isObs();const tools=`<div class="ttk-tools">${msBar('tk')}${sel?'':ttVt(vw)}<button class="g" data-a="ttall" data-id="open">▾ Раскрыть все</button><button class="g" data-a="ttall" data-id="shut">▸ Свернуть все</button></div>`;if(vw==='p')return ttBoxesP(list,r,pmx,tools,sel);
+const nby=new Map(ttList().map(d=>[d.id,d.nt])),ob=isObs();const tools=`<div class="ttk-tools">${msBar('tk')}${sel?'':ttVt(vw)}<button class="g" data-a="ttall" data-id="open">▾ Раскрыть все</button><button class="g" data-a="ttall" data-id="shut">▸ Свернуть все</button></div>`;if(vw==='p')return pick+ttBoxesP(list,r,pmx,tools,sel);
 const fz=x=>x.rows.length>0&&x.rows.every(z=>z.done),bsA=bs.filter(x=>!fz(x)),bsF=bs.filter(fz);
 const goneOf=z=>bqRangeOk&&z.tkd&&z.tkd>=today&&!(((DATA.prep||{})[z.tkd]||{})[z.tks]);
-const bmsOf=rows=>{const m=new Map();rows.forEach(z=>{const b=String(z.tkb==null?'':z.tkb);let y=m.get(b);if(!y){y={b,z,n:0,s:new Set(),gone:0};m.set(b,y)}const sk=String(z.tks||z.id);if(!y.s.has(sk)){y.s.add(sk);y.n+=Number(z.tkc)||0}if(goneOf(z))y.gone=1});return[...m.values()]};
-const lbl=z=>`<div class="ttk-for">👤 ${esc(ttBqL(z)||'банкет')}${z.tkc>0?' · × '+esc(fmtQ(z.tkc)):''}</div>`;
+const bcl=new Map(bq.map(y=>[y.k,y])),dot=z=>{const y=bq.length>1?bcl.get(ttXk(z)):null;return y?`<i class="bqd" style="--bc:${y.col}"></i>`:''};
+const bmsOf=rows=>{const m=new Map();rows.forEach(z=>{const b=String(z.tkb==null?'':z.tkb),mk0=ttXk(z);let y=m.get(mk0);if(!y){y={b,z,n:0,s:new Set(),gone:0};m.set(mk0,y)}const sk=String(z.tks||z.id);if(!y.s.has(sk)){y.s.add(sk);y.n+=Number(z.tkc)||0}if(goneOf(z))y.gone=1});return[...m.values()]};
+const lbl=z=>`<div class="ttk-for">${dot(z)||'👤 '}${esc(ttBqL(z)||'банкет')}${z.tkc>0?' · × '+esc(fmtQ(z.tkc)):''}</div>`;
 const boxH=x=>{const rows=x.rows.sort((a,b)=>(a.c||0)-(b.c||0)||String(a.tkb).localeCompare(String(b.tkb))||String(a.tks).localeCompare(String(b.tks))),dn=rows.filter(z=>z.done).length,t=x.t,bl=bmsOf(rows),mb=bl.length>1;
 // строки-компоненты, которые есть в нескольких банкетах (разные исходные блюда), собираются в одну строку с общим количеством
 const us=[];if(sel)rows.forEach(z=>us.push({rows:[z]}));else{const m=new Map();rows.forEach(z=>{const k=nt(z.t);let u=m.get(k);if(!u){u={k,rows:[]};m.set(k,u);us.push(u)}u.rows.push(z)});for(let q=us.length-1;q>=0;q--){const u=us[q];if(u.rows.length>1&&new Set(u.rows.map(z=>String(z.tks||z.id))).size<2)us.splice(q,1,...u.rows.map(z=>({rows:[z]})))}}
 const unH=u=>{if(u.rows.length===1){const z=u.rows[0];return (mb?lbl(z):'')+(sel?ttSelRow(z,pmx):r(z))}
 const mk=x.k+'~'+fnv36(u.k),on=u.rows.every(z=>z.done),dd=u.rows.filter(z=>z.done).length,tot={};let all=1;u.rows.forEach(z=>{const v=ttQv(z.q);if(v)ttBAdd(tot,v.u,v.v);else all=0});
 let pa='';if(!on&&u.rows.some(z=>ttFr(z)>0)){const rem={};let okq=1;u.rows.forEach(z=>{if(z.done)return;const v=ttQv(z.q);if(!v){okq=0;return}ttBAdd(rem,v.u,v.v*(1-ttFr(z)))});if(okq)pa=`<span class="dqr">осталось ${esc(ttBStr(rem))}</span><span class="dqb"><i style="width:${Math.round(u.rows.reduce((a,z)=>a+ttFr(z),0)/u.rows.length*100)}%"></i></span>`}
-const ts=all?ttBStr(tot):'',parts=u.rows.map(z=>{const v=ttQv(z.q);return `<span class="ttm-pt">${esc(ttBqL(z)||'банкет')} ${esc(v?ttFmt(v.v,v.u):(z.q||''))}</span>`}).join('');
+const ts=all?ttBStr(tot):'',parts=u.rows.map(z=>{const v=ttQv(z.q);return `<span class="ttm-pt">${dot(z)}${esc(ttBqL(z)||'банкет')} ${esc(v?ttFmt(v.v,v.u):(z.q||''))}</span>`}).join('');
 return `<details class="ttm${on?' fin':''}" data-mk="${mk}"${TT.mo.has(mk)?' open':''}><summary class="pr${on?' ok':''}">${ob?'':`<button class="ck${on?' on':''}" data-a="ttdone" data-id="${mk}" aria-pressed="${on}" aria-label="${on?'Снять отметку «готово»':'Отметить: приготовлено для всех банкетов'}">${on?'✓':''}</button>`}<div class="pn"><b>${esc(u.rows[0].t)}</b><div class="pm">${ts?`<i class="qpill">${esc(ts)}</i>`:''}<span class="ttm-s">${parts}</span>${pa}</div></div><i class="ttk-p">${dd}/${u.rows.length}</i><span class="ttm-a" aria-hidden="true">›</span></summary><div class="ttm-b">${u.rows.map(z=>lbl(z)+r(z)).join('')}</div></details>`};
 const dnU=us.filter(u=>u.rows.every(z=>z.done)).length,tc=bl.reduce((a,y)=>a+y.n,0),pst=ttPst(rows),barW=Math.round(us.reduce((a,u)=>a+u.rows.reduce((b,z)=>b+ttFr(z),0)/u.rows.length,0)/us.length*100);
 let tagH='';
-if(!mb){let tag='';if(mbd(t.tkd)){const b=t.tkd&&t.tkb?bqFind(t.tkd,t.tkb):null;if(b)tag=bqName(b,bqList(t.tkd))}
-tagH=(tag?`<small>${esc(tag)}</small>`:'')+(bl.some(y=>y.gone)?'<small class="ttk-w">⚠ блюда уже нет в банкете</small>':'')}
-else tagH=bl.map(y=>{const b=t.tkd&&y.b!==''?bqFind(t.tkd,y.b):null;return `<small class="ttk-bq${y.gone?' w':''}">${esc(b?bqName(b,bqList(t.tkd)):'банкет удалён')} · × ${esc(fmtQ(y.n))}${y.gone?' · ⚠ блюда уже нет в банкете':''}</small>`}).join('');
+if(bq.length>1||mb)tagH='<span class="ttk-bqs">'+bl.map(y=>{const b=y.z.tkd&&y.b!==''?bqFind(y.z.tkd,y.b):null,sv=svOf(y.z);return `<small class="ttk-bq${y.gone?' w':''}">${dot(y.z)}${esc(b?ttFio(bqName(b,bqList(y.z.tkd))):'банкет удалён')} · ${esc(day(y.z.tkd).replace(',',''))}${sv?' · '+sv:''} · × ${esc(fmtQ(y.n))}${y.gone?' · ⚠ блюда уже нет в банкете':''}</small>`}).join('')+'</span>';
+else if(bl.some(y=>y.gone))tagH='<small class="ttk-w">⚠ блюда уже нет в банкете</small>';
 if(pst&&pst.N>0)tagH+=`<small class="ttk-pp">🍽 приготовлено ${esc(fmtQ(pst.N))} из ${esc(fmtQ(pst.M))} · осталось ${esc(fmtQ(r2q(pst.M-pst.N)))}</small>`;
 const ppH=sel||!pst?'':pst.N>0?`<${ob?'div':'button data-a="ppopen" data-id="'+x.k+'" aria-label="Изменить: сколько порций приготовлено"'} class="ttp on"><span class="ttp-t">🍽 Приготовлено порций</span><b class="ttp-v">${esc(fmtQ(pst.N))} / ${esc(fmtQ(pst.M))}</b>${ob?'':'<span class="ttp-a" aria-hidden="true">›</span>'}<span class="ttp-r">осталось ${esc(fmtQ(r2q(pst.M-pst.N)))}</span><span class="ttp-bar" aria-hidden="true"><i style="width:${Math.round(pst.N/pst.M*100)}%"></i></span></${ob?'div':'button'}>`:ob?'':`<button class="ttp" data-a="ppopen" data-id="${x.k}" aria-label="Отметить, сколько порций приготовлено"><span class="ttp-t">🍽 Отметить готовые порции</span><b class="ttp-v">из ${esc(fmtQ(pst.M))}</b><span class="ttp-a" aria-hidden="true">›</span></button>`;
 const n=(mb?tc:Number(t.tkc))>0?`<em class="ttk-n">× ${esc(fmtQ(mb?tc:t.tkc))}</em>`:'',allSel=rows.every(z=>MS.sel.has(z.id));
 return `<details class="ttkb${dn===rows.length?' fin':''}" data-k="${x.k}"${ttOpen(x.k,bs.length,dn===rows.length)?' open':''}><summary>${sel?`<button class="msc${allSel?' on':''}" data-a="msbox" data-id="${x.k}" aria-label="Выбрать всё блюдо">${allSel?'✓':''}</button>`:ob?'<span class="ttk-i" aria-hidden="true">🍽</span>':ttCk(x.k,dn===rows.length)}<span class="ttk-h"><b>${esc(t.tkn||t.t)}</b>${n}${tagH}</span><i class="ttk-p">${dnU}/${us.length}</i><span class="ttk-bar" aria-hidden="true"><i style="width:${barW}%"></i></span></summary><div class="plc">${ppH}${nby.get(t.tk)?`<div class="ttk-nt">ℹ ${esc(nby.get(t.tk))}</div>`:''}${us.map(unH).join('')}</div></details>`};
-// 9.9.20: коробки сгруппированы по банкету (шапка: название · дата · время · гости), внутри — по разделам меню, ближайшее время сверху
+// 9.9.21: общий лист по выбранным банкетам: блюда суммируются, разделы меню с итогом порций, разбивка по банкетам внутри блюда
 const svOf=z=>{const q=((DATA.prep||{})[z.tkd]||{})[z.tks];if(q&&okTm(q.sv))return q.sv;const b=z.tkd&&z.tkb!=null&&z.tkb!==''?bqFind(z.tkd,String(z.tkb)):null;return b&&okTm(b.time)?b.time:''};
-const bkx=x=>{const z=x.rows[0],q=((DATA.prep||{})[z.tkd]||{})[z.tks];return{k:kOf(q||{t:x.t.tkn||x.t.t}),x:Math.min(...x.rows.map(y=>kX(svOf(y))))}};
-bs.forEach(x=>{const o=bkx(x);x.kk=o.k;x.xx=o.x});
-const dH=(d,it)=>{if(!d)return'';const bl=bqList(d),ids=[...new Set(it.flatMap(x=>x.rows.map(z=>String(z.tkb==null?'':z.tkb))))].filter(Boolean),bb=ids.map(i=>bqFind(d,i)).filter(Boolean),nm=bb.map(b=>ttFio(bqName(b,bl))),
-tms=bb.map(b=>b.time).filter(okTm).sort((a,b)=>svKey(a)-svKey(b)),gu=bb.reduce((a,b)=>a+(Number(b.guests)||0),0);
-return `<div class="ttd-h"><b>🎉 ${esc(nm.join(' · ')||'Банкет')}</b><span>${esc(day(d))}${tms.length?' · 🕐 '+tms[0]:''}${gu?' · 👥 '+gu:''}</span><i>${it.filter(fz).length}/${it.length}</i></div>`};
-const dBlk=l=>[...new Set(l.map(x=>x.t.tkd||''))].sort().map(d=>{const it=l.filter(x=>(x.t.tkd||'')===d);return `<div class="ttd">${dH(d,it)}${stRender(stLay(it,x=>x.kk,x=>x.xx,x=>Math.min(...x.rows.map(z=>z.c||0)),'st'),a=>a.map(boxH).join(''))}</div>`}).join('');
-return `<div class="gh">🍽 Заготовки по ТТК · ${bs.length} ${rupl(bs.length,['блюдо','блюда','блюд'])}</div>${tools}`+dBlk(bsA)+(bsF.length?`<div class="gh ttk-dh">✓ Готово · ${bsF.length}</div>`+dBlk(bsF):'')}
+const dn0=d=>{const v=Date.parse(d+'T00:00:00Z');return v?Math.round(v/864e5):0};
+bs.forEach(x=>{const q=((DATA.prep||{})[x.rows[0].tkd]||{})[x.rows[0].tks];x.kk=kOf(q||{t:x.t.tkn||x.t.t});x.xx=Math.min(...x.rows.map(y=>dn0(y.tkd)*2e5+kX(svOf(y))));x.pt=ttPM(x.rows);x.c0=Math.min(...x.rows.map(z=>z.c||0))});
+const gRen=l=>{const m=new Map();l.forEach(x=>{let o=m.get(x.kk.k);if(!o)m.set(x.kk.k,o={k:x.kk,a:[],pt:0});o.a.push(x);o.pt+=x.pt});const gs=[...m.values()];gs.forEach(o=>o.a.sort((a,b)=>a.xx-b.xx||a.kk.p-b.kk.p||a.c0-b.c0));return gs.sort((a,b)=>a.k.o-b.k.o)};
+const stc=k=>MN_ST.find(x=>x[0]===k.s)||MN_ST[4],gAll=gRen(bs),gA=gRen(bsA),tot=new Map(gAll.map(o=>[o.k.k,o.pt])),totP=gAll.reduce((a,o)=>a+o.pt,0);
+const sumH=`<div class="ttx-sum"><div class="ttx-sm"><b>Σ ${esc(fmtQ(totP))}</b><span>${rupl(Math.round(totP),['порция','порции','порций'])} · ${bs.length} ${rupl(bs.length,['блюдо','блюда','блюд'])}</span></div><div class="ttx-cs">${gAll.map(o=>{const s=stc(o.k),dn=!gA.some(q=>q.k.k===o.k.k);return `<button type="button" class="ttx-cb${dn?' fin':''}" data-a="ttjump" data-id="${esc(o.k.k)}" style="--st:${s[3]}"><span aria-hidden="true">${s[1]}</span><b>${esc(fmtQ(o.pt))}</b><small>${esc(o.k.n)}</small></button>`}).join('')}</div></div>`;
+const gH=o=>{const s=stc(o.k),T=tot.get(o.k.k)||o.pt;return `<div class="stg ttxg" data-ttg="${esc(o.k.k)}" style="--st:${s[3]}"><div class="stg-h"><b>${s[1]} ${esc(o.k.n)}</b><i>${o.pt===T?esc(fmtQ(o.pt))+' '+rupl(Math.round(o.pt),['порция','порции','порций']):'осталось '+esc(fmtQ(o.pt))+' из '+esc(fmtQ(T))}</i></div>${o.a.map(boxH).join('')}</div>`};
+return pick+`<div class="gh">🍽 Заготовки по ТТК · ${bs.length} ${rupl(bs.length,['блюдо','блюда','блюд'])}</div>${sumH}${tools}`+gA.map(gH).join('')+(bsF.length?`<div class="gh ttk-dh">✓ Готово · ${bsF.length}</div>`+gRen(bsF).map(o=>o.a.map(boxH).join('')).join(''):'')}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details.ttm')){const k=d.dataset.mk;if(k){if(d.open)TT.mo.add(k);else TT.mo.delete(k)}return}if(!d||!d.matches||!d.matches('details.ttkb'))return;const k=d.dataset.k;if(!k)return;if(d.open){TT.open.add(k);TT.shut.delete(k)}else{TT.shut.add(k);TT.open.delete(k)}},true);
 // ---- карточка банкета: что посчитано, чего нет в ТТК, кнопка «добавить» ----
 function ttBqHtml(b){if(isObs()||!b)return'';const ds=Object.values(dm()).filter(t=>t&&t.t&&t.g==='banq'&&!t.tk&&bqOf(t)===b.id);if(!ds.length)return'';
@@ -2715,7 +2729,7 @@ if(all){ids.forEach(i=>mut('PATCH',`prep/${pd}/${i}`,{done:null,at:null}));if(kk
 const me=L.me;if(ids.some(i=>!m[i].done&&!m[i].by&&!me)){snd.warn();vib(80);toast('Выберите повара справа или вверху «Я работаю»');return}
 const now=Date.now();ids.forEach((i,n)=>{const t=m[i];if(t.done)return;const w=t.by||me;justDone.add(i);if(t.tm>0)tmDrop(pd,i);mut('PATCH',`prep/${pd}/${i}`,{done:true,by:{id:w.id,n:w.n},at:now+n,...(t.dq?{dq:null,dqa:null,dqb:null}:{}),...(t.pp!=null?{pp:null}:{})})});
 if(kk.indexOf('~')<0){TT.open.delete(kk);TT.shut.add(kk)}else TT.mo.delete(kk);snd.ok();vib(30)},
-msbox(key){if(MS.k!=='tk')return;const kk=String(key),ids=Object.entries(dm()).filter(([id,t])=>t&&t.tk&&(kk.startsWith('P_')?'P_'+fnv36(ttPk(t.t))===kk:ttBKey(t)===kk)).map(([id])=>id);if(!ids.length)return;const all=ids.every(i=>MS.sel.has(i));ids.forEach(i=>all?MS.sel.delete(i):MS.sel.add(i));snd.tap();rPrep()}});
+msbox(key){if(MS.k!=='tk')return;const kk=String(key),ids=Object.entries(dm()).filter(([id,t])=>t&&t.tk&&ttInc(t)&&(kk.startsWith('P_')?'P_'+fnv36(ttPk(t.t))===kk:ttBKey(t)===kk)).map(([id])=>id);if(!ids.length)return;const all=ids.every(i=>MS.sel.has(i));ids.forEach(i=>all?MS.sel.delete(i):MS.sel.add(i));snd.tap();rPrep()}});
 on('#ttkq','input',e=>{TT.q=e.target.value;ttRender()});
 on('#ttlq','input',e=>{TT.lkq=e.target.value;ttLkRender()});
 Object.assign(ACT,{
@@ -2734,7 +2748,10 @@ ttsc(k){const sm=TT.sm;if(!sm)return;if(!['one','sel','d3','d7','all'].includes(
 async tscopy(){const sm=TT.sm;if(!sm||!sm.c)return;const ok=await clip(ttSumText(sm.c,sm.label));if(ok){snd.ok();toast('✓ Сводка скопирована')}else{snd.warn();toast('Не удалось скопировать')}},
 ttsclose(){snd.tap();try{$('#dtts').close()}catch(e){}},
 ttlclose(){snd.tap();try{$('#dttl').close()}catch(e){}},
-ttview(m){LS.set('vip3-ttv',m==='p'?'p':'d');snd.tap();rPrep()}});
+ttview(m){LS.set('vip3-ttv',m==='p'?'p':'d');snd.tap();rPrep()},
+ttx(k){k=String(k||'');if(!k||k==='undefined')return;if(TTX.has(k))TTX.delete(k);else TTX.add(k);ttxSave();snd.tap();rPrep()},
+ttxall(m){const a=ttBq(Object.values(dm()).filter(t=>t&&t.tk));if(m==='near'&&a.length)TTX=new Set(a.slice(1).map(y=>y.k));else TTX=new Set();ttxSave();snd.tap();rPrep()},
+ttjump(k){const e=[...document.querySelectorAll('[data-ttg]')].find(x=>x.dataset.ttg===String(k));if(e)e.scrollIntoView({behavior:'smooth',block:'start'});snd.tap()}});
 on('#tsq','input',e=>{if(TT.sm){TT.sm.q=e.target.value;ttSumRender()}});
 
 function ttCarry(t){const o={};['tk','tkn','tkb','tkd','tks','tkc','pn'].forEach(k=>{if(t[k]!==undefined&&t[k]!==null&&t[k]!=='')o[k]=t[k]});o.src='ttk';return o}
