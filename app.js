@@ -3,7 +3,7 @@ if(!window.HTMLDialogElement||typeof HTMLDialogElement.prototype.showModal!=='fu
 const CFG=Object.assign({dbUrl:'',projectId:'',apiKey:'',adminEmail:'admin@vip.local'},window.CONFIG||{});
 const NOCFG=!(CFG.dbUrl||CFG.projectId)||!CFG.apiKey,DEMO=NOCFG&&CFG.demo===true;let DB=String(CFG.dbUrl||'').replace(/\/+$/,'');
 const $=s=>document.querySelector(s),on=(s,t,...a)=>{const e=document.querySelector(s);if(e)e.addEventListener(t,...a)},dialogOpen=id=>$(id).hasAttribute('open'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),cssEsc=s=>window.CSS&&CSS.escape?CSS.escape(String(s)):String(s).replace(/[^a-zA-Z0-9_-]/g,'\\$&');
-const VER='9.9.23';
+const VER='9.9.24';
 if(!window.__vipHeal)window.__vipHeal=why=>{try{const n=Date.now(),l=+localStorage.getItem('vip3-heal')||0;if(why!=='manual'&&n-l<6e5)return;localStorage.setItem('vip3-heal',String(n))}catch{}
 fetch('manifest.webmanifest?vh='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;const P=[];try{if(navigator.serviceWorker)P.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(x=>x.unregister()))))}catch{}try{if(window.caches)P.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch{}return Promise.all(P.map(p=>p.catch(()=>{})))}).then(()=>Promise.all(['./','app.js','styles.css','config.js'].map(f=>fetch(f,{cache:'reload'}).catch(()=>{})))).then(()=>location.reload(),()=>{if(why==='manual')location.reload()})};
 try{const mv=document.querySelector('meta[name=vip-ver]'),cv=getComputedStyle(document.documentElement).getPropertyValue('--vip-ver').replace(/["'\s]/g,'');if((!mv||mv.content!==VER||cv!==VER)&&window.__vipHeal)window.__vipHeal('ver')}catch{}
@@ -489,8 +489,9 @@ const bqMove=(id,from,to)=>{if(!RXD.test(String(to))||from===to)return null;cons
 const src=(DATA.prep||{})[from]||{},dst=(DATA.prep||{})[to]||{},nid=id==='0'?'b'+uid():id,mv=Object.entries(src).filter(([,t])=>t&&t.t&&t.g==='banq'&&bqOf(t)===id),meta={o:b.o||Date.now()};
 ['title','guests','time','place','note'].forEach(k=>{if(b[k])meta[k]=b[k]});
 mut('PUT',`prepMeta/${to}/b/${nid}`,meta);
-const used=new Set(Object.keys(dst));mv.forEach(([tid,t])=>{let n2=tid;while(used.has(n2))n2=tid+'m'+Math.floor(Math.random()*1e4);used.add(n2);mut('PUT',`prep/${to}/${n2}`,{...t,bq:nid})});
+const used=new Set(Object.keys(dst)),mp=new Map();mv.forEach(([tid,t])=>{let n2=tid;while(used.has(n2))n2=tid+'m'+Math.floor(Math.random()*1e4);used.add(n2);mp.set(tid,n2);mut('PUT',`prep/${to}/${n2}`,{...t,bq:nid})});
 mv.forEach(([tid])=>mut('DELETE',`prep/${from}/${tid}`));
+try{ttReloc(from,id,to,nid,mp).forEach(o=>mut(o[0],o[1],o[2]))}catch(e){console.error('ttReloc',e)}
 if(id==='0')['title','time','place','note','guests'].forEach(k=>mut('DELETE',`prepMeta/${from}/${k}`));else mut('DELETE',`prepMeta/${from}/b/${id}`);
 return nid};
 const bqWrite=()=>{const m=bqCur();if(!m||m.all)return true;const pth=bqP(pd,m.id),w=(k,v,old)=>{const nv=v===0?'':String(v);if(nv===String(old||''))return;mut(nv===''?'DELETE':'PUT',`${pth}/${k}`,nv===''?undefined:v)};
@@ -2482,11 +2483,15 @@ const TTXP=['#0ea5e9','#f97316','#22c55e','#a855f7','#ec4899','#eab308','#14b8a6
 // банкеты, у которых есть компоненты ТТК в списке: по дате и времени; цвет — по месту среди всех (не меняется при выборе)
 function ttBq(all){const m=new Map();all.forEach(z=>{const k=ttXk(z);let y=m.get(k);if(!y){const b=z.tkd&&z.tkb!=null&&z.tkb!==''?bqFind(z.tkd,String(z.tkb)):null;y={k,d:z.tkd||'',id:String(z.tkb==null?'':z.tkb),b,s:new Set(),pt:0,dn:0,n:0,tm:b&&okTm(b.time)?b.time:''};m.set(k,y)}
 const sk=String(z.tks||z.id);if(!y.s.has(sk)){y.s.add(sk);y.pt+=Number(z.tkc)||0}y.n++;if(z.done)y.dn++});
-const a=[...m.values()].sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:kX(p.tm)-kX(q.tm)||(p.k<q.k?-1:1));a.forEach((y,i)=>{y.col=TTXP[i%TTXP.length];y.nm=y.b?ttFio(bqName(y.b,bqList(y.d))):'банкет удалён'});return a}
+const a=[...m.values()].sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:kX(p.tm)-kX(q.tm)||(p.k<q.k?-1:1));a.forEach((y,i)=>{y.col=TTXP[i%TTXP.length];y.gone=!y.b&&ttGhost({tkd:y.d,tkb:y.id})?1:0;y.nm=y.b?ttFio(bqName(y.b,bqList(y.d))):y.gone?'банкет удалён':'банкет'});return a}
 function ttPick(bq){if(!bq.length)return'';const nw=x=>'<span class="nw">'+x+'</span>',sub=y=>[nw(esc(day(y.d))),y.tm?nw('🕐 '+y.tm):'',y.b&&Number(y.b.guests)>0?nw('👥 '+esc(String(y.b.guests))):''].filter(Boolean).join(' · ');
-if(bq.length<2){const y=bq[0];return `<div class="ttx1" style="--bc:${y.col}"><i class="bqd"></i><b>${esc(y.nm)}</b><span>${sub(y)}</span></div>`}
-const on=bq.filter(y=>!TTX.has(y.k)),gu=on.reduce((a,y)=>a+(Number(y.b&&y.b.guests)||0),0);
-return `<div class="ttx"><div class="ttx-t"><b>🎯 Готовим для банкетов</b><span>выбрано ${on.length} из ${bq.length}${gu?' · 👥 '+gu:''}</span></div>`+bq.map(y=>{const o=!TTX.has(y.k);return `<button type="button" class="ttx-b${o?' on':''}" data-a="ttx" data-id="${esc(y.k)}" role="checkbox" aria-checked="${o}" style="--bc:${y.col}"><span class="ttx-c" aria-hidden="true">${o?'✓':''}</span><span class="ttx-n"><b>${esc(y.nm)}</b><small>${sub(y)}</small></span><span class="ttx-p"><b>${esc(fmtQ(y.pt))}</b><small>порц.</small></span><i class="ttx-r">${y.dn}/${y.n}</i></button>`}).join('')+`<div class="ttx-q"><button type="button" class="g" data-a="ttxall" data-id="all">☑ Все</button><button type="button" class="g" data-a="ttxall" data-id="near">⏱ Только ближайший</button></div></div>`}
+// 9.9.24: «призрак» — компоненты банкета, которого точно нет (данные загружены, блюд-источников нет). Если есть живые банкеты — призрак в общий лист не входит и в выбор не попадает
+const gh=bq.filter(y=>y.gone),sp=gh.length>0&&gh.length<bq.length,lv=sp?bq.filter(y=>!y.gone):bq,gd=gh.reduce((a,y)=>a+y.dn,0),gn=gh.reduce((a,y)=>a+y.n,0);
+const ghH=gh.length?`<div class="ttx-gn" role="note"><span>⚠ ${gh.length>1?'Банкетов':'Банкета'} уже нет в списке, а заготовок по ${gh.length>1?'ним':'нему'} осталось: ${gn} (готово ${gd})${sp?'. В общий лист они не входят.':'.'}</span><button type="button" class="g" data-a="ttghost" data-id="all">🧹 Убрать</button></div>`:'';
+const gr=y=>`<div class="ttx-b ttx-g" style="--bc:${y.col}"><span class="ttx-c" aria-hidden="true">⚠</span><span class="ttx-n"><b>${esc(y.nm)}</b><small>${sub(y)}</small></span><span class="ttx-p"><b>${esc(fmtQ(y.pt))}</b><small>порц.</small></span><i class="ttx-r">${y.dn}/${y.n}</i></div>`;
+if(lv.length<2){const y=lv[0];return `<div class="ttx1" style="--bc:${y.col}"><i class="bqd"></i><b>${esc(y.nm)}</b><span>${sub(y)}</span></div>`+(sp?`<div class="ttx ttx-gz">${gh.map(gr).join('')}${ghH}</div>`:ghH)}
+const on=lv.filter(y=>!TTX.has(y.k)),gu=on.reduce((a,y)=>a+(Number(y.b&&y.b.guests)||0),0);
+return `<div class="ttx"><div class="ttx-t"><b>🎯 Готовим для банкетов</b><span>выбрано ${on.length} из ${lv.length}${gu?' · 👥 '+gu:''}</span></div>`+lv.map(y=>{const o=!TTX.has(y.k);return `<button type="button" class="ttx-b${o?' on':''}" data-a="ttx" data-id="${esc(y.k)}" role="checkbox" aria-checked="${o}" style="--bc:${y.col}"><span class="ttx-c" aria-hidden="true">${o?'✓':''}</span><span class="ttx-n"><b>${esc(y.nm)}</b><small>${sub(y)}</small></span><span class="ttx-p"><b>${esc(fmtQ(y.pt))}</b><small>порц.</small></span><i class="ttx-r">${y.dn}/${y.n}</i></button>`}).join('')+(sp?gh.map(gr).join(''):'')+ghH+`<div class="ttx-q"><button type="button" class="g" data-a="ttxall" data-id="all">☑ Все</button><button type="button" class="g" data-a="ttxall" data-id="near">⏱ Только ближайший</button></div></div>`}
 function ttList(){const d=DATA.ttk&&typeof DATA.ttk==='object'&&DATA.ttk.d&&typeof DATA.ttk.d==='object'?DATA.ttk.d:{};
 return Object.entries(d).filter(([id,v])=>v&&typeof v==='object'&&v.n).map(([id,v])=>({id,n:String(v.n),c:String(v.c||''),ld:Math.max(0,Math.min(14,Math.round(Number(v.ld)||0))),nt:String(v.nt||''),o:Number(v.o)||0,
 i:Object.entries(v.i&&typeof v.i==='object'?v.i:{}).filter(([k,x])=>x&&typeof x==='object'&&x.n&&Number(x.q)>0).map(([k,x])=>({id:k,n:String(x.n),q:Number(x.q),u:String(x.u||'шт'),o:Number(x.o)||0})).sort((a,b)=>a.o-b.o||(a.id<b.id?-1:1))})).sort((a,b)=>a.o-b.o||COL.compare(a.n,b.n))}
@@ -2512,18 +2517,62 @@ if(mk&&!o.force)return;
 W('PUT',`prep/${P}/${tid}`,{t:c.n,q,g:'main',k:'other',ks:'user',c:Date.now()+ci,src:'ttk',tk:r.did,tkn:r.dish.n,tkb:b.id,tkd:D,tks:r.id,tkc:r.n,tkq:q,pn});res.made++;any=1});
 if(!mk||(any&&mk!==P))W('PUT',`prepMeta/${D}/tg/${r.box}`,P)}}
 return res}
-function ttSoon(){clearTimeout(TTT);TTT=setTimeout(()=>{try{ttSeedAuto()}catch(e){console.error('ttSeed',e)}try{ttClean()}catch(e){console.error('ttClean',e)}try{autoTtk()}catch(e){console.error('autoTtk',e)}},500)}
+function ttSoon(){clearTimeout(TTT);TTT=setTimeout(()=>{try{ttSeedAuto()}catch(e){console.error('ttSeed',e)}try{ttRelink()}catch(e){console.error('ttRelink',e)}try{ttClean()}catch(e){console.error('ttClean',e)}try{autoTtk()}catch(e){console.error('autoTtk',e)}},500)}
 function autoTtk(){if(isObs()||DEMO||!DB||tab!=='prep'||rangePend()||!bqRangeOk||TT.busy)return;
 if(!String(MV.ttk||'').startsWith('ttk|')||!(DATA.ttk&&DATA.ttk.d))return;if(!ttAuto())return;
 TT.busy=1;try{const r=ttRun({raw:1});if(r.made||r.upd||r.mv){try{rPrep();rBq()}catch(e){}}}finally{TT.busy=0}}
+// ---- 9.9.24: банкет «переехал» (другая дата) → компоненты ТТК переезжают вместе с ним; «банкет удалён» — только когда это точно ----
+// данные загружены полностью: диапазон дат пришёл, в пути нет своих записей prep/prepMeta
+function ttSure(){return!!(DB&&bqRangeOk&&!rangePend()&&String(MV.prepUp||'').startsWith('prep|')&&String(MV.prepMetaUp||'').startsWith('prepMeta|'))}
+// компонент ТТК относится к банкету, которого точно нет (ни записи банкета, ни его блюд на этой дате)
+function ttGhost(z){const d=z&&z.tkd,b=z&&z.tkb;if(!d||b==null||b==='')return false;if(!ttSure())return false;const t=dAdd(0);if(d<t||d>dAdd(BQ_SPAN,t))return false;return!bqFind(d,String(b))}
+// id компонента = tk_<хэш(дата|банкет|блюдо)>_<компонент>, метка prepMeta/<дата>/tg/<хэш> = день, где лежат заготовки. При смене даты/банкета хэш другой — переименовываем и переносим метку,
+// иначе автогенерация не найдёт старые и сделает дубли. Возвращает {ops,bad}: bad — сколько компонентов не удалось перенести (формат id чужой / место занято)
+function ttMoveOps(L,D2,nb,sMap){const pr=DATA.prep||{},ops=[],hm=new Set(),tch=t=>!!(t&&(t.done||t.by||t.dq>0||t.q!==t.tkq));let bad=0;
+for(const x of L){const t=x.t,ob=fnv36(t.tkd+'|'+t.tkb+'|'+t.tks),pre='tk_'+ob+'_';if(!String(x.k).startsWith(pre)||String(x.k).length<=pre.length){bad++;continue}
+const ns=String(sMap(String(t.tks))),nx=fnv36(D2+'|'+nb+'|'+ns),nk='tk_'+nx+'_'+String(x.k).slice(pre.length);if(nk===x.k)continue;
+let ed=null,ex=null;for(const dd of Object.keys(pr)){const mm=pr[dd];if(mm&&typeof mm==='object'&&mm[nk]){ed=dd;ex=mm[nk];break}}
+const nt={...t,tkd:D2,tkb:nb,tks:ns};
+if(ex){// на новой дате автогенерация уже успела создать такую же заготовку: если старая «тронута» — отметки переходят в новую, иначе старая просто лишняя
+ if(tch(t)&&!tch(ex))ops.push(['PUT',`prep/${ed}/${nk}`,nt],['DELETE',`prep/${x.d}/${x.k}`]);else if(!tch(t))ops.push(['DELETE',`prep/${x.d}/${x.k}`]);else{bad++;continue}}
+else ops.push(['PUT',`prep/${x.d}/${nk}`,nt],['DELETE',`prep/${x.d}/${x.k}`]);
+if(!hm.has(ob)){hm.add(ob);const tg=((((DATA.prepMeta||{})[t.tkd])||{}).tg)||{},tn=((((DATA.prepMeta||{})[D2])||{}).tg)||{},v=typeof tg[ob]==='string'&&RXD.test(tg[ob])?tg[ob]:x.d;if(tn[nx]===undefined)ops.push(['PUT',`prepMeta/${D2}/tg/${nx}`,v]);if(tg[ob]!==undefined)ops.push(['DELETE',`prepMeta/${t.tkd}/tg/${ob}`])}}
+return{ops,bad}}
+// при переносе банкета (ACT.bqmove): компоненты и метки уходят на новую дату вместе с блюдами; map: старый id блюда → новый
+function ttReloc(from,id,to,nid,map){const L=bqTk(from,id),r=ttMoveOps(L,to,nid,s=>map.get(s)||s),tg=((((DATA.prepMeta||{})[from])||{}).tg)||{},ops=r.ops,had=new Set(ops.filter(o=>o[1].indexOf('/tg/')>0).map(o=>o[1]));
+map.forEach((ns,os)=>{const ob=fnv36(from+'|'+id+'|'+os),dp=`prepMeta/${from}/tg/${ob}`;if(tg[ob]===undefined||had.has(dp))return;const v=typeof tg[ob]==='string'&&RXD.test(tg[ob])?tg[ob]:'';if(v)ops.push(['PUT',`prepMeta/${to}/tg/${fnv36(to+'|'+nid+'|'+ns)}`,v]);ops.push(['DELETE',dp])});
+return ops}
+// куда «переехало» блюдо-источник: то же id блюда лежит на другой дате (однозначно, не копия «с вчера»)
+function ttMovedTo(z,pr,today,end){let hit=null;for(const d of Object.keys(pr)){if(d===z.tkd||d<today||d>end||!RXD.test(d))continue;const m=pr[d],t=m&&typeof m==='object'?m[z.tks]:null;
+if(!t||typeof t!=='object'||!t.t||t.g!=='banq'||t.tk||t.carryFrom)continue;const nb=bqOf(t);if(!bqFind(d,nb))continue;if(hit)return null;hit={d,b:nb}}return hit}
+// план «лечения»: группы компонентов с отсутствующим банкетом, блюда которых нашлись на другой дате целиком и однозначно
+function ttRelinkPlan(){const res={groups:[],skip:new Set()};if(!ttSure())return res;
+const today=dAdd(0),end=dAdd(BQ_SPAN,today),pr=DATA.prep||{},gm=new Map();
+for(const day of Object.keys(pr)){if(!RXD.test(day))continue;const m=pr[day];if(!m||typeof m!=='object')continue;
+for(const id of Object.keys(m)){const t=m[id];if(!t||typeof t!=='object'||!t.tk||!t.tkd||!t.tks||t.tkb==null||t.tkb===''||t.tkd<today||t.tkd>end)continue;if(bqFind(t.tkd,String(t.tkb)))continue;
+const k=t.tkd+'|'+t.tkb;let g=gm.get(k);if(!g)gm.set(k,g={from:t.tkd,id:String(t.tkb),L:[]});g.L.push({d:day,k:id,t})}}
+for(const g of gm.values()){let tgt=null,bad=0;const mem=new Map();
+for(const x of g.L){const s=String(x.t.tks);let w=mem.get(s);if(w===undefined){w=ttMovedTo(x.t,pr,today,end);mem.set(s,w)}if(!w)continue;const q=w.d+'|'+w.b;if(tgt&&tgt!==q){bad=1;break}tgt=q}
+if(bad||!tgt)continue;const D2=tgt.slice(0,10),nb=tgt.slice(11),r=ttMoveOps(g.L,D2,nb,s=>s);if(r.bad||!r.ops.length)continue;
+res.groups.push({from:g.from,id:g.id,to:D2,nid:nb,n:g.L.length,ops:r.ops});g.L.forEach(x=>res.skip.add(x.d+'/'+x.k))}
+return res}
+var RL={sig:'',at:0,tm:0};
+function ttRelink(){if(isObs()||DEMO||!DB||tab!=='prep'||TT.busy||MS.k||!ttSure()){RL.sig='';return}
+const pl=ttRelinkPlan();if(!pl.groups.length){RL.sig='';return}
+const sig=pl.groups.map(g=>g.from+'|'+g.id+'>'+g.to+'|'+g.nid+'#'+g.n).join(';'),now=Date.now();
+// то же самое должно быть видно и через ≥4 с (сайт/другой телефон мог ещё дописывать банкет)
+if(RL.sig!==sig){RL.sig=sig;RL.at=now;clearTimeout(RL.tm);RL.tm=setTimeout(ttSoon,4600);return}
+if(now-RL.at<4000){clearTimeout(RL.tm);RL.tm=setTimeout(ttSoon,4200-(now-RL.at)+400);return}
+RL.sig='';TT.busy=1;try{MBATCH=1;try{pl.groups.forEach(g=>g.ops.forEach(o=>mut0(o[0],o[1],o[2])))}finally{MBATCH=0}saveL();setSt();flush();
+const n=pl.groups.reduce((a,g)=>a+g.n,0);toast('🔗 Банкет перенесён — заготовки по ТТК переехали вместе с ним: '+n);try{rPrep();rBq()}catch(e){}}finally{TT.busy=0}}
 // ---- 9.9.14: «осиротевшие» заготовки — заказ удалён на сайте предзаказов (или банкет/блюдо удалили вручную) ----
 // Заготовка ТТК осиротела, если блюда-источника (prep/<дата банкета>/<tks>) больше нет. Нетронутые (никто не взял, не отметил, количество не правили) убираются сами
 // вместе с меткой prepMeta/<дата банкета>/tg/<хэш> — если заказ вернётся, заготовки пересоздадутся. Тронутые остаются с предупреждением «блюда уже нет в банкете».
 var OR={sig:'',at:0,tm:0};
-function ttOrph(){const today=dAdd(0),end=dAdd(BQ_SPAN,today),pr=DATA.prep||{},tgs=new Map(),del=[];let kept=0;
+function ttOrph(){const today=dAdd(0),end=dAdd(BQ_SPAN,today),pr=DATA.prep||{},tgs=new Map(),del=[],rl=ttRelinkPlan().skip;let kept=0;
 for(const day of Object.keys(pr)){if(!RXD.test(day))continue;const m=pr[day];if(!m||typeof m!=='object')continue;
 for(const id of Object.keys(m)){const t=m[id];if(!t||typeof t!=='object'||!t.tk||!t.tkd||!t.tks||t.tkd<today||t.tkd>end)continue;
-const sm=pr[t.tkd];if(sm&&typeof sm==='object'&&sm[t.tks])continue;
+const sm=pr[t.tkd];if(sm&&typeof sm==='object'&&sm[t.tks])continue;if(rl.has(day+'/'+id))continue;
 if(t.done||t.by||t.dq>0||t.q!==t.tkq){kept++;continue}
 del.push(`prep/${day}/${id}`);
 if(t.tkb!==undefined&&t.tkb!==null){const bx=fnv36(t.tkd+'|'+t.tkb+'|'+t.tks),tg=((((DATA.prepMeta||{})[t.tkd])||{}).tg)||{};if(tg[bx]!==undefined)tgs.set(`prepMeta/${t.tkd}/tg/${bx}`,1)}}}
@@ -2551,7 +2600,7 @@ let N=0;for(const z of ar){if(Number(z.pp)>0){N=Number(z.pp);break}}if(N>M)N=M;
 const ok=ar.every(z=>{const q=qtyN(z,pd);return Math.abs((Number(z.dq)||0)-(N>0?ttPd(q.n,N,M):0))<=0.011});
 return{M,N:ok?N:0,mixed:!ok}}
 function ttFr(z){if(z.done)return 1;const p=dqPart(z,pd);return p?p.dq/p.n:0}
-function ttBoxes(all,r,pmx){if(!all.length)return'';const vw=ttView(),g=new Map(),bq=ttBq(all);TTXE=bq.length<2?new Set():TTX;const list=all.filter(ttInc),pick=ttPick(bq);
+function ttBoxes(all,r,pmx){if(!all.length)return'';const vw=ttView(),g=new Map(),bq=ttBq(all),gh=bq.filter(y=>y.gone),sp=gh.length>0&&gh.length<bq.length;TTXE=sp?new Set([...gh.map(y=>y.k),...(bq.length-gh.length<2?[]:[...TTX])]):bq.length<2?new Set():TTX;const list=all.filter(ttInc),pick=ttPick(bq);
 if(!list.length)return pick+'<div class="em">Отметьте хотя бы один банкет выше.</div>';
 list.forEach(t=>{const k=ttBKey(t);let x=g.get(k);if(!x){x={k,t,rows:[]};g.set(k,x)}x.rows.push(t)});
 const bs=[...g.values()].sort((a,b)=>(a.t.tkd||'')<(b.t.tkd||'')?-1:(a.t.tkd||'')>(b.t.tkd||'')?1:Math.min(...a.rows.map(z=>z.c||0))-Math.min(...b.rows.map(z=>z.c||0)));
@@ -2572,7 +2621,7 @@ const ts=all?ttBStr(tot):'',parts=u.rows.map(z=>{const v=ttQv(z.q);return `<span
 return `<details class="ttm${on?' fin':''}" data-mk="${mk}"${TT.mo.has(mk)?' open':''}><summary class="pr${on?' ok':''}">${ob?'':`<button class="ck${on?' on':''}" data-a="ttdone" data-id="${mk}" aria-pressed="${on}" aria-label="${on?'Снять отметку «готово»':'Отметить: приготовлено для всех банкетов'}">${on?'✓':''}</button>`}<div class="pn"><b>${esc(u.rows[0].t)}</b><div class="pm">${ts?`<i class="qpill">${esc(ts)}</i>`:''}<span class="ttm-s">${parts}</span>${pa}</div></div><i class="ttk-p">${dd}/${u.rows.length}</i><span class="ttm-a" aria-hidden="true">›</span></summary><div class="ttm-b">${u.rows.map(z=>lbl(z)+r(z)).join('')}</div></details>`};
 const dnU=us.filter(u=>u.rows.every(z=>z.done)).length,tc=bl.reduce((a,y)=>a+y.n,0),pst=ttPst(rows),barW=Math.round(us.reduce((a,u)=>a+u.rows.reduce((b,z)=>b+ttFr(z),0)/u.rows.length,0)/us.length*100);
 let tagH='';
-if(bq.length>1||mb)tagH='<span class="ttk-bqs">'+bl.map(y=>{const b=y.z.tkd&&y.b!==''?bqFind(y.z.tkd,y.b):null,sv=svOf(y.z);return `<small class="ttk-bq${y.gone?' w':''}">${dot(y.z)}${esc(b?ttFio(bqName(b,bqList(y.z.tkd))):'банкет удалён')} · ${esc(day(y.z.tkd).replace(',',''))}${sv?' · '+sv:''} · × ${esc(fmtQ(y.n))}${y.gone?' · ⚠ блюда уже нет в банкете':''}</small>`}).join('')+'</span>';
+if(bq.length>1||mb)tagH='<span class="ttk-bqs">'+bl.map(y=>{const b=y.z.tkd&&y.b!==''?bqFind(y.z.tkd,y.b):null,sv=svOf(y.z);return `<small class="ttk-bq${y.gone?' w':''}">${dot(y.z)}${esc(b?ttFio(bqName(b,bqList(y.z.tkd))):ttGhost(y.z)?'банкет удалён':'банкет')} · ${esc(day(y.z.tkd).replace(',',''))}${sv?' · '+sv:''} · × ${esc(fmtQ(y.n))}${y.gone?' · ⚠ блюда уже нет в банкете':''}</small>`}).join('')+'</span>';
 else if(bl.some(y=>y.gone))tagH='<small class="ttk-w">⚠ блюда уже нет в банкете</small>';
 if(pst&&pst.N>0)tagH+=`<small class="ttk-pp">🍽 приготовлено ${esc(fmtQ(pst.N))} из ${esc(fmtQ(pst.M))} · осталось ${esc(fmtQ(r2q(pst.M-pst.N)))}</small>`;
 const ppH=sel||!pst?'':pst.N>0?`<${ob?'div':'button data-a="ppopen" data-id="'+x.k+'" aria-label="Изменить: сколько порций приготовлено"'} class="ttp on"><span class="ttp-t">🍽 Приготовлено порций</span><b class="ttp-v">${esc(fmtQ(pst.N))} / ${esc(fmtQ(pst.M))}</b>${ob?'':'<span class="ttp-a" aria-hidden="true">›</span>'}<span class="ttp-r">осталось ${esc(fmtQ(r2q(pst.M-pst.N)))}</span><span class="ttp-bar" aria-hidden="true"><i style="width:${Math.round(pst.N/pst.M*100)}%"></i></span></${ob?'div':'button'}>`:ob?'':`<button class="ttp" data-a="ppopen" data-id="${x.k}" aria-label="Отметить, сколько порций приготовлено"><span class="ttp-t">🍽 Отметить готовые порции</span><b class="ttp-v">из ${esc(fmtQ(pst.M))}</b><span class="ttp-a" aria-hidden="true">›</span></button>`;
@@ -2826,7 +2875,16 @@ ttsclose(){snd.tap();try{$('#dtts').close()}catch(e){}},
 ttlclose(){snd.tap();try{$('#dttl').close()}catch(e){}},
 ttview(m){LS.set('vip3-ttv',m==='p'?'p':'d');snd.tap();rPrep()},
 ttx(k){k=String(k||'');if(!k||k==='undefined')return;if(TTX.has(k))TTX.delete(k);else TTX.add(k);ttxSave();snd.tap();rPrep()},
-ttxall(m){const a=ttBq(Object.values(dm()).filter(t=>t&&t.tk));if(m==='near'&&a.length)TTX=new Set(a.slice(1).map(y=>y.k));else TTX=new Set();ttxSave();snd.tap();rPrep()},
+ttxall(m){const a=ttBq(Object.values(dm()).filter(t=>t&&t.tk)),l=a.filter(y=>!y.gone),b=l.length?l:a;if(m==='near'&&b.length)TTX=new Set(b.slice(1).map(y=>y.k));else TTX=new Set();ttxSave();snd.tap();rPrep()},
+async ttghost(){if(isObs()){need();return}if(!ttSure()){toast('Данные ещё загружаются — подождите секунду');return}
+const a=ttBq(Object.values(dm()).filter(t=>t&&t.tk)).filter(y=>y.gone);if(!a.length){rPrep();return}
+const gs=a.map(y=>({y,L:bqTk(y.d,y.id)})),tot=gs.reduce((q,x)=>q+x.L.length,0),dn=gs.reduce((q,x)=>q+x.L.filter(c=>c.t.done||c.t.by||c.t.dq>0).length,0);
+if(!tot){rPrep();return}
+if(!await ask('Убрать заготовки удалённого банкета?',`<p style="margin:0 0 6px">${gs.map(x=>`<b>${esc(day(x.y.d))}</b> · ${esc(fmtQ(x.y.pt))} порц. · заготовок: ${x.L.length}`).join('<br>')}</p><p style="margin:0;color:var(--mu)">Самого банкета и его блюд на этой дате уже нет — эти заготовки никуда не ведут.</p>${dn?`<p style="color:var(--rd);margin:8px 0 0">С отметками (готово, взято, порции): ${dn}.</p>`:''}`,'Да, убрать','Нет'))return;
+if(!ttSure())return;
+MBATCH=1;try{for(const x of gs){const cur=bqTk(x.y.d,x.y.id);if(bqFind(x.y.d,x.y.id))continue;const tg=((((DATA.prepMeta||{})[x.y.d])||{}).tg)||{},hs=new Set();
+cur.forEach(c=>{mut('DELETE',`prep/${c.d}/${c.k}`);const h=fnv36(x.y.d+'|'+x.y.id+'|'+c.t.tks);if(tg[h]!==undefined&&!hs.has(h)){hs.add(h);mut('DELETE',`prepMeta/${x.y.d}/tg/${h}`)}})}}finally{MBATCH=0}
+saveL();setSt();flush();snd.warn();toast('🧹 Убрано заготовок: '+tot);rPrep();try{rBq()}catch(e){}},
 ttjump(k){const e=[...document.querySelectorAll('[data-ttg]')].find(x=>x.dataset.ttg===String(k));if(e)e.scrollIntoView({behavior:'smooth',block:'start'});snd.tap()}});
 on('#tsq','input',e=>{if(TT.sm){TT.sm.q=e.target.value;ttSumRender()}});
 
