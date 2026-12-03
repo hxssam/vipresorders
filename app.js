@@ -3,7 +3,7 @@ if(!window.HTMLDialogElement||typeof HTMLDialogElement.prototype.showModal!=='fu
 const CFG=Object.assign({dbUrl:'',projectId:'',apiKey:'',adminEmail:'admin@vip.local'},window.CONFIG||{});
 const NOCFG=!(CFG.dbUrl||CFG.projectId)||!CFG.apiKey,DEMO=NOCFG&&CFG.demo===true;let DB=String(CFG.dbUrl||'').replace(/\/+$/,'');
 const $=s=>document.querySelector(s),on=(s,t,...a)=>{const e=document.querySelector(s);if(e)e.addEventListener(t,...a)},dialogOpen=id=>$(id).hasAttribute('open'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),cssEsc=s=>window.CSS&&CSS.escape?CSS.escape(String(s)):String(s).replace(/[^a-zA-Z0-9_-]/g,'\\$&');
-const VER='9.9.22';
+const VER='9.9.23';
 if(!window.__vipHeal)window.__vipHeal=why=>{try{const n=Date.now(),l=+localStorage.getItem('vip3-heal')||0;if(why!=='manual'&&n-l<6e5)return;localStorage.setItem('vip3-heal',String(n))}catch{}
 fetch('manifest.webmanifest?vh='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;const P=[];try{if(navigator.serviceWorker)P.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(x=>x.unregister()))))}catch{}try{if(window.caches)P.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch{}return Promise.all(P.map(p=>p.catch(()=>{})))}).then(()=>Promise.all(['./','app.js','styles.css','config.js'].map(f=>fetch(f,{cache:'reload'}).catch(()=>{})))).then(()=>location.reload(),()=>{if(why==='manual')location.reload()})};
 try{const mv=document.querySelector('meta[name=vip-ver]'),cv=getComputedStyle(document.documentElement).getPropertyValue('--vip-ver').replace(/["'\s]/g,'');if((!mv||mv.content!==VER||cv!==VER)&&window.__vipHeal)window.__vipHeal('ver')}catch{}
@@ -82,6 +82,7 @@ const BELL=[[1,1],[2,.42],[3.01,.2],[4.17,.09]];
 const snd={tap:()=>play([[1750,0,.08,{v:.5,p:[[1,1],[2.1,.2]],a:.002}]]),add:()=>play([[932,0,.16,{v:.7,p:BELL,a:.004}],[1397,.075,.24,{v:.7,p:BELL,a:.004}]]),ok:()=>play([[784,0,.26,{v:.8,p:BELL}],[1175,.12,.3,{v:.8,p:BELL}],[1568,.26,.6,{v:.78,p:BELL}]]),warn:()=>play([[360,0,.17,{v:.85,t:'triangle',s:1.14,sd:.06,a:.008}],[262,.18,.3,{v:.85,t:'triangle',s:1.12,sd:.07,a:.008}]]),ask:()=>play([[740,0,.2,{v:.72,p:BELL}],[932,.15,.34,{v:.72,p:BELL}]]),notif:()=>play([[988,0,.12,{v:.75,p:BELL}],[1319,.11,.14,{v:.75,p:BELL}],[1760,.22,.5,{v:.72,p:BELL}]]),alarm:()=>play([[880,0,.16,{v:.95,p:BELL}],[1175,.2,.16,{v:.95,p:BELL}],[880,.4,.16,{v:.95,p:BELL}],[1175,.6,.16,{v:.95,p:BELL}],[880,.8,.16,{v:.95,p:BELL}],[1175,1,.5,{v:.95,p:BELL}]]),fin:()=>play([[523,0,.2,{v:.8,p:BELL}],[659,.1,.2,{v:.8,p:BELL}],[784,.2,.2,{v:.8,p:BELL}],[1047,.3,.3,{v:.8,p:BELL}],[1319,.45,.8,{v:.78,p:BELL}]])};
 const vib=n=>navigator.vibrate&&navigator.vibrate(n);
 let tt;const toast=m=>{const e=$('#tg');e.textContent=m;e.className='tg on';clearTimeout(tt);tt=setTimeout(()=>e.className='tg',2400)};
+const FN={t:0,busy:0,q:[],mv:undefined,p:null};// 9.9.23: уведомление повару о штрафе (см. fnNotify/fnCheck)
 
 const fq=q=>{const v=parseFloat(String(q).replace(',','.'));return isFinite(v)&&v>0?Math.round(v*100)/100:0};
 const fmtQ=q=>String(q).replace('.',',');
@@ -247,7 +248,7 @@ const activeKeys=()=>{const keys=new Set(['team','cfg','prepMetaToday','prepMeta
 const atPath=p=>{let o=DATA;for(const k of String(p).split('/')){if(o==null||typeof o!=='object')return null;o=o[k]}return o===undefined?null:o};
 const sig=v=>JSON.stringify(v===undefined?null:v);
 const HEAVY={orders:1,receipts:1,sched:1,payroll:1},HV={},HEAVY_MS=12e4,metaOk=()=>!metaBroken&&Object.keys(DATA.meta||{}).length>0;
-function onMeta(force,soft){if(DEMO||!DB)return Promise.resolve();try{liveCheck();presCheck()}catch(e){}const routes=routeMap(),meta=DATA.meta||{},jobs=[];if(tab==='cab'&&isAdmin()&&MV.cabinet!==meta.cabinet){MV.cabinet=meta.cabinet;loadIn()}
+function onMeta(force,soft){if(DEMO||!DB)return Promise.resolve();try{liveCheck();presCheck()}catch(e){}try{fnMeta()}catch(e){}const routes=routeMap(),meta=DATA.meta||{},jobs=[];if(tab==='cab'&&isAdmin()&&MV.cabinet!==meta.cabinet){MV.cabinet=meta.cabinet;loadIn()}
 activeKeys().forEach(k=>{const r=routes[k];if(!r)return;const rg=r[3]==='range',mk=mkey(r[0]),want=r[0]+'|'+(r[1]||'')+'#'+(rg?rangeSig(meta):(meta[mk]||0)),pend=()=>rg?rangePend():pendingFor(mk);if(MV[k]===want&&(!force||(soft&&HEAVY[k]&&metaOk()&&Date.now()-(HV[k]||0)<HEAVY_MS)))return;if(pend())return;const inf=INF[k],rf=RF[k];if((inf&&Date.now()-inf<15000)||(rf&&Date.now()<rf.at))return;INF[k]=Date.now();
 jobs.push(jget(r[0],r[1],r[2]).then(d=>{delete INF[k];delete RF[k];if(pend())return;MV[k]=want;HV[k]=Date.now();if(rg){mergeRange(r[0],d,dAdd(0),dAdd(BQ_SPAN));return}if(sig(atPath(r[0]))===sig(d))return;put('/'+r[0],d);dirty(r[0].split('/')[0])}).catch(e=>{delete INF[k];const n=(RF[k]?RF[k].n:0)+1;RF[k]={n,at:Date.now()+Math.min(20000,2500*Math.pow(2,n-1))};if(r[2])return;throw e}))});
 return Promise.all(jobs)}
@@ -1405,8 +1406,11 @@ mut('DELETE','acct/'+old)}mut('PATCH','payroll/'+id,{key:null});{const o=(DATA.t
 phadd(){if(!isAdmin()||!pc)return need();const d=$('#phd').value,h=Number(String($('#phh').value).replace(',','.'));if(!d||!(h>0)){snd.warn();toast('Укажите дату и часы');return}mut('PATCH','payroll/'+pc+'/hours',{[d]:h});publishAcct(pc);$('#phh').value='';snd.ok();rPayAdm(true)},
 payadd(){if(!isAdmin()||!pc)return need();const d=$('#pyd').value,a=Number(String($('#pya').value).replace(',','.')),t=$('#pyt').value,n=$('#pyn').value.trim();if(!d||!(a>0)){snd.warn();toast('Укажите дату и сумму');return}
 const m=t==='sal'?prevM(d.slice(0,7)):d.slice(0,7);mut('PUT',`payroll/${pc}/pay/${uid()}`,{d,a:Math.round(a*100)/100,t,m,n});publishAcct(pc);$('#pya').value=$('#pyn').value='';snd.ok();toast('✓ Выплата записана');rPayAdm(true)},
-fineadd(){if(!isAdmin()||!pc)return need();const d=($('#fnd')||{}).value,raw=String(($('#fna')||{}).value||'').trim().replace(',','.'),a=Number(raw),n=String(($('#fnn')||{}).value||'').trim().replace(/\s+/g,' ').slice(0,60);if(!DRE.test(d||'')||raw===''||!(a>0)||a>10000000){snd.warn();toast('Укажите дату и сумму штрафа');return}mut('PUT',`payroll/${pc}/fines/${uid()}`,{d,a:Math.round(a*100)/100,n,t:Date.now()});publishAcct(pc);snd.warn();toast('✓ Штраф записан: −'+mny(a,CUR()));rPayAdm(true)},
-async finedel(id){if(!isAdmin()||!pc)return need();const v=((PAYROLL()[pc]||{}).fines||{})[id];if(!v||!await ask('Удалить штраф?',`<p>${esc(day(v.d))} · −${esc(mny(v.a,CUR()))}${v.n?' · '+esc(v.n):''}</p><p class="small">Сумма вернётся в начисления повара.</p>`,'Да, удалить','Нет'))return;mut('DELETE',`payroll/${pc}/fines/${id}`);publishAcct(pc);snd.warn();rPayAdm(true)},
+fineadd(){if(!isAdmin()||!pc)return need();const d=($('#fnd')||{}).value,raw=String(($('#fna')||{}).value||'').trim().replace(',','.'),a=Number(raw),n=String(($('#fnn')||{}).value||'').trim().replace(/\s+/g,' ').slice(0,60);if(!DRE.test(d||'')||raw===''||!(a>0)||a>10000000){snd.warn();toast('Укажите дату и сумму штрафа');return}const fid=uid(),rec={d,a:Math.round(a*100)/100,n,t:Date.now()},pk=pc,msg='✓ Штраф записан: −'+mny(a,CUR());mut('PUT',`payroll/${pk}/fines/${fid}`,rec);publishAcct(pk);snd.warn();toast(msg);rPayAdm(true);
+fnNotify(pk,fid,rec).then(r=>{if(r.deny)toast(msg+' · ⚠ повар не уведомлён: опубликуйте новые правила Firebase');else if(r.box||r.push)toast(msg+' · повар уведомлён');else if(!r.uid)toast(msg+' · повар увидит его в кабинете');else toast(msg+' · ⚠ повар не уведомлён (нет связи) — он увидит штраф в кабинете')}).catch(()=>{})},
+async finedel(id){if(!isAdmin()||!pc)return need();const v=((PAYROLL()[pc]||{}).fines||{})[id];if(!v||!await ask('Удалить штраф?',`<p>${esc(day(v.d))} · −${esc(mny(v.a,CUR()))}${v.n?' · '+esc(v.n):''}</p><p class="small">Сумма вернётся в начисления повара.</p>`,'Да, удалить','Нет'))return;mut('DELETE',`payroll/${pc}/fines/${id}`);publishAcct(pc);fnDrop(pc,id);snd.warn();rPayAdm(true)},
+fnok(){const d=$('#dfn');if(d&&d.open)d.close();snd.tap()},
+fncab(){const d=$('#dfn');if(d&&d.open)d.close();csec='fn';ACT.tab('cab')},
 async paydel(id){if(!isAdmin()||!pc)return need();const v=snapFor(pc,true).pay[id];if(!v||!await ask('Удалить выплату?',`<p>${esc(day(v.d))} · ${esc(mny(v.a,CUR()))}${v.u==='c'?' (записал повар)':''}</p>`,'Да, удалить','Нет'))return;if(id.slice(0,2)==='c_')delUser(pc,'pm',id.slice(2));else{mut('DELETE',`payroll/${pc}/pay/${id}`);publishAcct(pc)}snd.warn();rPayAdm(true)},
 rateadd(){if(!isAdmin()||!pc)return need();const f=$('#rtd').value,e=(($('#rte')||{}).value)||'',raw=String($('#rtr').value||'').trim().replace(',','.'),r=Number(raw);if(!DRE.test(f||'')||raw===''||!(r>=0)||r>100000){snd.warn();toast('Укажите дату «с» и ставку');return}
 if(e&&(!DRE.test(e)||e<f)){snd.warn();vib(60);toast('Дата «по» не может быть раньше даты «с»');return}
@@ -1541,7 +1545,7 @@ on('#qq','keydown',e=>{if(e.key==='Enter')ACT.qadd()});
 on('#qd','keydown',e=>{if(e.key==='Enter')ACT.qadd()});
 on('#qgn','keydown',e=>{if(e.key==='Enter')ACT.qaddg()});
 on('#daf','submit',e=>{e.preventDefault();ACT.login()});
-setInterval(()=>{try{if(document.hidden)return;if(isAdmin()){const mp=(DATA.meta||{}).proposals||0;if(mp!==AP.mp){AP.mp=mp;apLoad(true)}else apLoad()}else if(isObs())obsTick()}catch(e){errAdd(e&&e.message,'ap')}},4000);
+setInterval(()=>{try{if(document.hidden)return;if(isAdmin()){const mp=(DATA.meta||{}).proposals||0;if(mp!==AP.mp){AP.mp=mp;apLoad(true)}else apLoad()}else if(isObs())obsTick();else if(ROLE==='cook')fnTick()}catch(e){errAdd(e&&e.message,'ap')}},4000);
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();$('#q').focus()}});
 addEventListener('online',()=>{retryAt=0;failures=0;ST.wk=Date.now();for(const k in RF)delete RF[k];if(!DBV)detect(true);streams();flush();refreshRoster();carryAll(true)});
 // ---------- смена кухонного дня: точный таймер + проверка при любом «пробуждении» приложения ----------
@@ -1674,10 +1678,36 @@ function rNf(){const el=$('#nbox'),li=$('#nlist');if(!el||!li)return;const st=nf
  li.innerHTML=NF.log.length?NF.log.map(x=>`<div class="nfi${x.t>NF.seen?' nw':''}"><i>${nfIc(x.k)}</i><div><b>${esc(x.ti)}</b>${x.b?`<span>${esc(x.b)}</span>`:''}<small>${esc(nfAgo(x.t))}${x.by&&x.by!=='авто'?' · '+esc(x.by):''}</small></div></div>`).join(''):'<div class="small" style="margin:10px 2px">Пока уведомлений нет.</div>'}
 function nfOnPush(d){if(!d||typeof d!=='object')return;const t=String(d.ti||'');
  if(d.k==='tm'){if(Date.now()-TM.last>25e3){TM.last=Date.now();tmBar(t.replace(/^⏱\s*/,'').replace(/\s—\s*готово$/,''),'Время вышло');snd.alarm();vib([400,200,400,200,600])}}
+ else if(d.k==='fn'){fnCheck(1).then(n=>{if(!n){snd.notif();vib([60,40,60]);toast(t+(d.b?' — '+d.b:''))}}).catch(()=>{})}
  else{snd.notif();vib([60,40,60]);toast(t+(d.b?' — '+d.b:''))}setTimeout(()=>nfLoad(true),1500)}
 // ---- отправка шефом ----
 async function ntSend(to,ti,b,k){await tok();const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  await api('PUT','push/out/'+id,{at:Date.now(),ti:String(ti).slice(0,100),b:String(b||'').slice(0,300),to:String(to).slice(0,1900),k:k||'x',u:nfUid(),by:String((presMe()||{}).n||'Шеф').slice(0,40)});wkPoke();return id}
+// ---------- 9.9.23: штраф → повару ----------
+// Шеф назначает штраф (сумма + причина) → повар узнаёт в приложении: окно «⚠ Вам назначен штраф». Данные лежат в личном «ящике» ok/<uid>/fn
+// (читает только сам повар и шеф — не коллеги) + push только ему (lg:1 — мимо общего журнала). Сам штраф и расчёт — как раньше, в «Кабинете».
+async function fnNotify(pc,fid,rec){const r={box:0,deny:0,push:0,uid:0};if(DEMO||!DB)return r;const k=(DATA.team||{})[pc]||{},u=k.uid,cu=CUR();r.uid=u?1:0;
+ try{await tok();
+  if(u){try{await api('PUT','ok/'+u+'/fn/'+fid,{a:rec.a,d:rec.d,n:rec.n||'',c:String(cu||'₽').slice(0,8),t:rec.t});r.box=1;try{await api('PUT','meta/ok',Date.now())}catch(e){}}catch(e){if(e&&(e.status===401||e.status===403))r.deny=1}}
+  let w='';try{w=LS.get('vip3-pw','')}catch(e){}
+  if(w){try{const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await api('PUT','push/out/'+id,{at:Date.now(),ti:('⚠ Штраф: −'+mny(rec.a,cu)).slice(0,100),b:((rec.n?'Причина: '+rec.n:'Причина не указана')+(rec.d?' · '+day(rec.d):'')).slice(0,300),to:'c:'+pc,k:'fn',u:nfUid(),by:String((presMe()||{}).n||'Шеф').slice(0,40),lg:1});wkPoke();r.push=1}catch(e){}}
+ }catch(e){}return r}
+function fnDrop(pc,id){try{const u=((DATA.team||{})[pc]||{}).uid;if(u&&!DEMO&&DB)api('DELETE','ok/'+u+'/fn/'+id).catch(()=>{})}catch(e){}}
+const fnSeen=()=>{const a=LS.get('vip3-fnseen',[]);return new Set(Array.isArray(a)?a:[])};
+// повар: читает свой ящик; новое (не «увиденное» на этом телефоне и не старше 7 дней) показывает окном. Возвращает 1, если есть новое.
+function fnCheck(force){if(ROLE!=='cook'||DEMO||!DB||!AU.rt)return Promise.resolve(0);if(FN.busy)return FN.p||Promise.resolve(0);if(!force&&Date.now()-FN.t<3e4)return Promise.resolve(0);FN.busy=1;FN.t=Date.now();
+ FN.p=(async()=>{let n=0;try{const t=await tokSoft(),u=jwtUid(t||AU.t);if(!u)return 0;const d=await jget('ok/'+u+'/fn'),seen=fnSeen(),lim=Date.now()-7*864e5;
+  const l=d&&typeof d==='object'?Object.entries(d).filter(([id,v])=>v&&typeof v==='object'&&Number(v.a)>0&&!seen.has(id)&&(Number(v.t)||0)>lim).map(([id,v])=>({id,a:Number(v.a),d:String(v.d||''),n:String(v.n||'').slice(0,60),c:String(v.c||'₽').slice(0,8),t:Number(v.t)||0})).sort((x,y)=>x.t-y.t):[];
+  if(l.length){FN.q=l;n=1;fnShow()}}catch(e){}finally{FN.busy=0}return n})();return FN.p}
+function fnShow(){const d=$('#dfn');if(!d||!FN.q.length)return 0;if(!d.open&&document.querySelector('dialog[open]'))return 0;const q=FN.q;
+ $('#fnh').textContent=q.length>1?'⚠ Новые штрафы: '+q.length:'⚠ Вам назначен штраф';
+ $('#fnb').innerHTML=q.map(v=>`<div class="fnc"><b class="fna">−${esc(mny(v.a,v.c))}</b><div class="fnr"><small>Причина</small><span>${v.n?esc(v.n):'<i>не указана</i>'}</span></div>${v.d?`<small class="fnd">за ${esc(day(v.d))}</small>`:''}</div>`).join('')+'<p class="small fnn">Сумма вычтена из начислений за месяц штрафа. Подробности — в «Кабинете» (нужен ваш пароль).</p>';
+ if(!d.open){d.showModal();snd.warn();vib([80,60,80])}return 1}
+function fnAck(){if(!FN.q.length)return;LS.set('vip3-fnseen',[...fnSeen(),...FN.q.map(x=>x.id)].slice(-80));FN.q=[]}
+function fnTick(){if(FN.q.length){if(!document.querySelector('dialog[open]'))fnShow();return}if(!FN.t||Date.now()-FN.t>3e5)fnCheck()}
+function fnMeta(){if(ROLE!=='cook')return;const v=(DATA.meta||{}).ok||0;if(FN.mv===undefined){FN.mv=v;return}if(v!==FN.mv){FN.mv=v;fnCheck(1)}}
+document.addEventListener('close',e=>{if(e.target&&e.target.id==='dfn')fnAck()},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ROLE==='cook')setTimeout(()=>{try{fnCheck()}catch(e){}},700)});
 function ntTo(){const v=($('#ntto')||{}).value||NT.to||'cooks';NT.to=v;if(v==='cooks')return{to:'cooks',n:team().length};
  if(v==='shift'){const ids=Object.keys(shiftsFor(dAdd(0)).map).filter(id=>team().some(c=>c.id===id));return{to:ids.map(i=>'c:'+i).join(','),n:ids.length}}
  return{to:'c:'+v,n:1}}
