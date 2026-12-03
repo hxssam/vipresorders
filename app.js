@@ -3,7 +3,7 @@ if(!window.HTMLDialogElement||typeof HTMLDialogElement.prototype.showModal!=='fu
 const CFG=Object.assign({dbUrl:'',projectId:'',apiKey:'',adminEmail:'admin@vip.local'},window.CONFIG||{});
 const NOCFG=!(CFG.dbUrl||CFG.projectId)||!CFG.apiKey,DEMO=NOCFG&&CFG.demo===true;let DB=String(CFG.dbUrl||'').replace(/\/+$/,'');
 const $=s=>document.querySelector(s),on=(s,t,...a)=>{const e=document.querySelector(s);if(e)e.addEventListener(t,...a)},dialogOpen=id=>$(id).hasAttribute('open'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),cssEsc=s=>window.CSS&&CSS.escape?CSS.escape(String(s)):String(s).replace(/[^a-zA-Z0-9_-]/g,'\\$&');
-const VER='9.9.21';
+const VER='9.9.22';
 if(!window.__vipHeal)window.__vipHeal=why=>{try{const n=Date.now(),l=+localStorage.getItem('vip3-heal')||0;if(why!=='manual'&&n-l<6e5)return;localStorage.setItem('vip3-heal',String(n))}catch{}
 fetch('manifest.webmanifest?vh='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;const P=[];try{if(navigator.serviceWorker)P.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(x=>x.unregister()))))}catch{}try{if(window.caches)P.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch{}return Promise.all(P.map(p=>p.catch(()=>{})))}).then(()=>Promise.all(['./','app.js','styles.css','config.js'].map(f=>fetch(f,{cache:'reload'}).catch(()=>{})))).then(()=>location.reload(),()=>{if(why==='manual')location.reload()})};
 try{const mv=document.querySelector('meta[name=vip-ver]'),cv=getComputedStyle(document.documentElement).getPropertyValue('--vip-ver').replace(/["'\s]/g,'');if((!mv||mv.content!==VER||cv!==VER)&&window.__vipHeal)window.__vipHeal('ver')}catch{}
@@ -322,7 +322,7 @@ const liveCheck=()=>{const mine=((DATA.meta||{}).live||{})[DEV];if(mine&&!liveSn
 const o=liveOthers(),sg=JSON.stringify(o.map(x=>[x.k,x.t]));if(sg===LVSIG)return;LVSIG=sg;LVO=o;LVMAP=new Map();o.forEach(x=>x.items.forEach(i=>{const a=LVMAP.get(i.id)||[];a.push({x,i});LVMAP.set(i.id,a)}));if(tab==='order')rLive()};
 const row=p=>{const it=L.draft.items[p.id],i=esc(p.id);return `<div class="it${it?' on':''}${it&&it.urg?' urg':''}" data-r="${i}"><div class="n">${esc(p.n)}${ugBtn(p.id,it&&it.urg)}${livePills(p.id)}</div>${it?stepper(it):`<button data-a="add" data-id="${i}" aria-label="Добавить">＋ ${esc(L.lu[p.id]||p.u)}</button>`}${ed()?`<button class="x" data-a="editp" data-id="${i}" aria-label="Изменить">✎</button><button class="x" data-a="delp" data-id="${i}" aria-label="Удалить товар">✕</button>`:''}</div>`};
 const chipsFor=(act,sel)=>team().map(k=>`<button class="chip${sel&&sel.id===k.id?' on':''}" data-a="${act}" data-id="${k.id}">${esc(k.n)}<small>${esc(k.r)}</small></button>`).join('')||'<span style="color:var(--mu)">Повара не добавлены — обратитесь к руководителю</span>';
-const rCooks=()=>{$('#cooks').innerHTML=chipsFor('pick',L.draft.cook)};
+const rCooks=()=>{$('#cooks').innerHTML=chipsFor('pick',L.draft.cook);try{rBarS()}catch(e){}};
 const rPCooks=()=>{$('#pcooks').innerHTML=chipsFor('me',L.me)};
 const rCats=()=>{const cs=cats(),n=s=>cs.find(c=>c.id===s);$('#cats').innerHTML=`<button class="chip${cat==='all'?' on':''}" data-a="cat" data-id="all">Все</button>`+cs.map(c=>`<button class="chip${cat===c.id?' on':''}" data-a="cat" data-id="${c.id}">${c.e} ${esc(c.n.split(' и ')[0].split(',')[0])}</button>`).join('')+`<button class="chip" data-a="newg">＋ Группа</button>`+(ed()&&n(cat)&&n(cat).g?`<button class="chip" data-a="editg">✎ Группа</button><button class="chip" style="color:var(--rd)" data-a="delg">🗑 Удалить группу</button>`:'')};
 const rList=()=>{const q=qs.trim().toLowerCase(),cs=cats();let h='';const ps=prods().filter(p=>(cat==='all'||p.c===cat)&&(!q||p.n.toLowerCase().includes(q)));
@@ -330,9 +330,11 @@ for(const c of cs){const g=ps.filter(p=>p.c===c.id);if(g.length)h+=(cat==='all'|
 $('#list').innerHTML=h||`<div class="em">Ничего не найдено.<br>Нажмите «＋ Товар», чтобы добавить.</div>`;rLive()};
 const sumDn=()=>{$('#dnsum').textContent='📅 Поставка '+day(L.draft.date)+(L.draft.note?' · 💬 '+L.draft.note.slice(0,22):'')};
 const placeInd=()=>{const nav=document.querySelector('.tabs'),on=nav&&nav.querySelector('.tab.on'),ind=nav&&nav.querySelector('.tabind');if(!on||!ind)return;if(!on.offsetWidth)return;ind.style.width=on.offsetWidth+'px';ind.style.transform='translateX('+on.offsetLeft+'px)';nav.classList.add('ind')};
-const rBar=()=>{$('#cnt').textContent=cnt()?cnt()+' поз.':'пусто';setDp($('#date'),L.draft.date);$('#note').value=L.draft.note;fitNote();sumDn();try{rBack()}catch(e){console.error('rBack',e)}};
+const rBarS=()=>{const e=$('#rvs');if(!e)return;const it=dI();if(!it.length){e.textContent='Добавьте товары';return}const u=it.filter(i=>i.urg).length,c=L.draft.cook;e.textContent=(u?'🚨 '+u+' · ':'')+(c?c.n:'выберите повара')};
+const rBar=()=>{$('#cnt').textContent=cnt()?cnt()+' поз.':'пусто';rBarS();setDp($('#date'),L.draft.date);$('#note').value=L.draft.note;fitNote();sumDn();try{rBack()}catch(e){console.error('rBack',e)}};
 function fitNote(){const n=$('#note');if(!n||!n.scrollHeight)return;n.style.height='auto';n.style.height=Math.min(n.scrollHeight+2,260)+'px'}
-const rRev=()=>{const it=dI(),c=L.draft.cook;$('#rc').innerHTML=c?esc(c.n)+' — '+esc(c.r):'<span style="color:var(--rd)">не выбран</span>';
+const rRev=()=>{const it=dI(),c=L.draft.cook,nu=it.filter(i=>i.urg).length;$('#rc').innerHTML=c?esc(c.n)+' — '+esc(c.r):'<span style="color:var(--rd)">не выбран</span>';
+{const m=$('#rvm');if(m)m.innerHTML=`<span class="rvc">📅 ${esc(day(L.draft.date))}</span><span class="rvc${c?'':' bad'}">👨‍🍳 ${c?esc(c.n):'повар не выбран'}</span>`+(L.draft.note?`<span class="rvc">💬 ${esc(String(L.draft.note).slice(0,40))}</span>`:'');const sm=$('#rvsum');if(sm)sm.innerHTML=it.length?`Всего: <b>${it.length}</b> поз.${nu?` · 🚨 срочно: <b>${nu}</b>`:''}`:''}
 $('#rb').innerHTML=it.length?it.sort((a,b)=>COL.compare(a.n,b.n)).map(i=>`<div class="it on${i.urg?' urg':''}"><div class="n">${esc(i.n)}${ugBtn(i.id,i.urg)}</div>${stepper(i)}<button class="x" data-a="rm" data-id="${esc(i.id)}">✕</button></div>`).join(''):'<div class="em">Список пуст</div>'};
 const rTeam=()=>{try{pwMig()}catch(e){}{const e=$('#adsT');if(e)e.textContent=team().length?String(team().length):''}$('#tl').innerHTML=team().length?team().map(k=>`<div class="it"><div class="n">${esc(k.n)}<i>${esc(k.r)}${k.u?' · @'+esc(k.u):''}${k.virtual?'':k.ac?' · ✅ может войти':' · ⛔ нет доступа — задайте 🔑'}</i></div>${k.virtual?'':`<button class="x" data-a="paypw" data-id="${esc(k.id)}" aria-label="Пароль" title="Пароль повара">🔑</button>`}<button class="x" data-a="cuser" data-id="${esc(k.id)}" aria-label="Username" title="Username">@</button>${k.virtual?'':`<button class="x" data-a="delc" data-id="${esc(k.id)}">✕</button>`}</div>`).join(''):'<div class="em">Добавьте поваров с должностями</div>'};
 const rAdm=()=>{rDs();try{rBk()}catch(e){}{const e=$('#adsC');if(e){const h2=Object.keys(cat0().hidden||{}).length;e.textContent=ed()?'правка ВКЛ':(h2?'скрыто: '+h2:'')}}const b=$('#edb');b.textContent='Режим правки товаров: '+(ed()?'ВКЛ':'выкл');b.className=ed()?'d':'';const h=Object.keys(cat0().hidden||{}).length,u=$('#unh');u.textContent='Вернуть скрытые ('+h+')';u.disabled=!h};
@@ -1078,7 +1080,7 @@ if(tab==='prep'&&(d.prep||d.plan||d.prepPins||d.prepLibrary||d.prepMeta))rPrep()
 if(tab==='prep'&&(d.prep||d.plan||d.prepLibrary))rPlan();
 if(tab==='prep'&&d.prepLibrary){rLibrary();autoLib()}
 if(d.prepMeta||d.prep||d.plan||d.team)rBqAlert();
-if(LIVE.msg&&dialogOpen('#dc'))LIVE.msg();if(CL&&CL.refresh&&dialogOpen('#dcl'))CL.refresh();
+if(LIVE.msg&&(dialogOpen('#dsn')||dialogOpen('#dc')))LIVE.msg();if(CL&&CL.refresh&&dialogOpen('#dcl'))CL.refresh();
 clearTimeout(ct);ct=setTimeout(()=>LS.set('vip3-cache',DATA),4000)}
 const tkRes=()=>{const g=Math.round(Number(String($('#tkgst').value).replace(',','.')))||0,k=fq($('#tkk').value)||0;$('#tkres').textContent=g&&k?`= ${fmtQ(Math.round(g*k*100)/100)} ${$('#tkgu').value}`:'Введите число гостей';};
 const tkMode=m=>{tk.mode=m;$('#tkNum').hidden=m!=='n';$('#tkG').hidden=m!=='g';document.querySelectorAll('#tkm button').forEach(b=>b.classList.toggle('on',b.dataset.id===m));if(m==='g')tkRes()};
@@ -1101,13 +1103,36 @@ const clip=async t=>{try{await navigator.clipboard.writeText(t);return 1}catch{t
 const copyOrder0=async()=>{const hasOrd=!!cnt();if(hasOrd&&!valid())return;if(!IMG.logo)loadImg('logo-ink.png').then(i=>{if(i)IMG.logo=i});try{onMeta(true).then(()=>{try{if(CL&&CL.refresh)CL.refresh()}catch{}},()=>{})}catch{}
 const o=hasOrd?snap():{id:'',created:Date.now(),date:dAdd(0),cook:L.draft.cook||L.me||null,note:'',items:[],copied:false};
 const sel=await sendPanel(o,hasOrd);if(!sel)return;
-const orderIn=hasOrd&&!!sel.ord;o.closed=!!sel.close;const build=()=>composeMsg(o,sel,orderIn);
-ORDCUR={o,sel,orderIn};$('#cx').hidden=false;LIVE.msg=()=>{const pre=document.querySelector('#cb pre.msg'),m=build();if(pre&&pre.textContent!==m)pre.textContent=m;return m};
-const yes=await ask(orderIn?'Вы уверены?':'Отправить сводку?',`<p style="margin:0 0 10px;color:var(--mu)">Проверьте сообщение. Если что-то не так — вернитесь и исправьте.</p><pre class="msg">${esc(build())}</pre><div class="small live">🔄 Данные обновляются онлайн, пока окно открыто</div>`,'Да, копировать','Нет, вернуться');LIVE.msg=null;ORDCUR=null;$('#cx').hidden=true;if(!yes)return;const message=build();
-if(!await clip(message)){snd.warn();toast('Не удалось скопировать. Разрешите доступ к буферу');return}
-const tl=message.length>4000?`Скопировано (${message.length} симв.). мессенджеры режут сообщения длиннее ~4000 символов`:'';
-if(orderIn){o.copied=true;upsert(o);L.draft=blank(L.draft.cook);saveL();$('#dr').close();rAll();snd.ok();vib([60,40,60]);toast(tl?'✓ '+tl:'✓ Скопировано и сохранено в истории')}
-else{try{$('#dr').close()}catch(e){}snd.ok();vib([60,40]);toast(tl?'✓ '+tl:'✓ Сводка скопирована')}};
+const orderIn=hasOrd&&!!sel.ord;o.closed=!!sel.close;await sendFinal(o,sel,orderIn,()=>composeMsg(o,sel,orderIn))};
+// ---------- 9.9.22: «Отправка» — сообщение и картинка A4 уходят ВМЕСТЕ; «копировать» — лишь один из способов ----------
+const SN={o:null,oo:null,sel:null,orderIn:false,build:null,blob:null,cv:null,pdf:null,name:'',url:'',tk:0,res:null,busy:0,fin:0,rt:0};
+const snTitle=()=>SN.orderIn?'Заказ на '+day(SN.o.date):'Сводка кухни · '+day(dAdd(0));
+const snLen=m=>{const e=$('#snlen');if(e)e.textContent=m.length+' симв.'+(m.length>4000?' · длинное: мессенджеры режут после ~4000':'')};
+const snCan=()=>{try{if(!SN.blob||!navigator.share||!navigator.canShare)return false;return!!navigator.canShare({files:[new File([SN.blob],SN.name||'a.png',{type:'image/png'})]})}catch(e){return false}};
+function snMain(){const S=SN,b=$('#snshare');if(!b)return;const ready=!!S.blob,fail=!!S.failed&&!ready;
+b.disabled=!ready&&!fail;b.textContent=!ready&&!fail?'⏳ Готовлю картинку…':fail?(navigator.share?'📤 Поделиться текстом':'📋 Копировать текст'):snCan()?'📤 Поделиться: текст + картинка':'📥 Текст — в буфер, картинка — в файл';
+['snio','snpd','snsv'].forEach(i=>{const e=$('#'+i);if(e)e.disabled=!ready})}
+async function snImg(){const S=SN,tk=++S.tk;if(!S.o)return;S.blob=null;S.cv=null;S.pdf=null;S.failed=0;const im=$('#snimg'),bz=$('#snbusy');im.hidden=true;bz.hidden=false;$('#snimn').textContent='готовится…';snMain();
+await new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)});
+const o0=S.o,sel=S.sel,oo=S.orderIn?{...o0,closed:!!sel.close}:{...o0,items:[],noOrder:true,closed:!!sel.close};let cv=null,b=null;
+try{cv=await ordCanvas(oo,composeExtra(o0,sel));b=cv&&await cvBlob(cv,'image/png')}catch(e){errAdd(e&&e.message,'snImg')}
+if(tk!==S.tk||!$('#dsn').open)return;bz.hidden=true;
+if(!b){S.failed=1;$('#snimn').textContent='не удалось создать';snMain();return}
+S.cv=cv;S.blob=b;S.oo=oo;S.name=(oo.noOrder?'svodka-':'zakaz-')+(oo.noOrder?dAdd(0):oo.date)+'.png';if(S.url)URL.revokeObjectURL(S.url);S.url=URL.createObjectURL(b);im.src=S.url;im.hidden=false;$('#snimn').textContent='нажмите, чтобы открыть';snMain()}
+const snLive=()=>{const S=SN;if(!S.build||!S.o)return'';const m=S.build(),pre=$('#snmsg');if(pre&&pre.textContent!==m){pre.textContent=m;snLen(m);clearTimeout(S.rt);S.rt=setTimeout(()=>{if(SN.o&&$('#dsn').open)snImg()},500)}return m};
+function sendFinal(o,sel,orderIn,build){return new Promise(res=>{const d=$('#dsn'),S=SN;clearTimeout(S.rt);Object.assign(S,{o,oo:null,sel,orderIn,build,blob:null,cv:null,pdf:null,name:'',busy:0,fin:0,failed:0,res});
+$('#snh').textContent=orderIn?'Отправка заказа':'Отправка сводки';
+$('#sninc').innerHTML=(orderIn?`<span class="snc">🧾 Заказ · ${o.items.length} поз.</span>`:'')+SELK.filter(([k])=>k!=='ord'&&sel[k]).map(([k,e,t])=>`<span class="snc">${e} ${esc(t)}</span>`).join('');
+const m=build();$('#snmsg').textContent=m;snLen(m);$('#snimg').hidden=true;$('#snbusy').hidden=false;
+$('#snnote').textContent=orderIn?'Заказ сохранится в истории, корзина очистится. Текст ещё и в буфере — если чат не взял подпись, вставьте.':'Сводка не меняет заказ и корзину.';
+LIVE.msg=snLive;d.onclose=()=>{LIVE.msg=null;clearTimeout(S.rt);S.tk++;if(S.url){URL.revokeObjectURL(S.url);S.url=''}S.o=null;const r=S.res;S.res=null;if(r)r(S.fin?1:0)};
+snd.ask();vib(40);d.showModal();snMain();snImg()})}
+// завершение: заказ сохраняется как отправленный, корзина очищается, окна закрываются
+function snDone(kind,tl){const S=SN,o=S.o;if(!o||S.fin)return;S.fin=1;
+if(S.orderIn){o.copied=true;upsert(o);L.draft=blank(L.draft.cook);saveL()}
+IMG.tk++;try{$('#dimg').close()}catch(e){}try{$('#dsn').close()}catch(e){}try{$('#dr').close()}catch(e){}
+if(S.orderIn)rAll();snd.ok();vib([60,40,60]);
+toast(tl?'✓ '+tl:kind==='copy'?(S.orderIn?'✓ Скопировано и сохранено в истории':'✓ Сводка скопирована'):(S.orderIn?'✓ Отправлено и сохранено в истории':'✓ Сводка отправлена'))}
 const copyOrder=async()=>{if(SNDK)return;SNDK=1;try{await copyOrder0()}finally{SNDK=0}};
 const saveOrder=()=>{if(!valid())return;const o=snap();upsert(o);L.draft.editId=o.id;saveL();snd.ok();toast('✓ Сохранено для всех. Можно редактировать')};
 const open=id=>{rRev();$(id).showModal()};
@@ -1468,6 +1493,10 @@ libadd(id){const i=libItems().find(x=>x.id===id);if(i)addFromLib(i,id)}
 };
 const rAll=()=>{rCooks();rPCooks();rCats();rList();rBar();rShifts();rBqAlert();rPrep();rPlan();rLibrary();rSched();if(tab==='writeoff')rWriteoff();if(tab==='recv')rRecv()};
 on('#dh','close',streams);
+// 9.9.22: ✕ закрытия — вверху каждого окна (липкий: виден и при прокрутке, не внизу страницы)
+// окно открывается как раньше: фокус — на первом поле/кнопке, а не на ✕ (иначе пропадает автофокус и виден контур)
+{const P=window.HTMLDialogElement&&HTMLDialogElement.prototype,sm=P&&P.showModal;if(sm&&!sm.__dx){const w=function(){const r=sm.apply(this,arguments);try{const a=document.activeElement;if(a&&a.classList&&a.classList.contains('dx')&&this.contains(a)){const n=[...this.querySelectorAll('input:not([type=hidden]),select,textarea,button')].find(e=>!e.classList.contains('dx')&&!e.disabled&&e.offsetParent!==null);if(n)n.focus({preventScroll:true});else a.blur()}}catch(e){}return r};w.__dx=1;P.showModal=w}}
+{const NOX=new Set(['dc','dwho']);document.querySelectorAll('dialog').forEach(d=>{if(NOX.has(d.id)||d.classList.contains('bkd')||d.classList.contains('whog')||d.querySelector('.dx'))return;const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.className='dx';b.dataset.a='dxc';b.dataset.id=d.id;b.setAttribute('aria-label','Закрыть');b.textContent='✕';d.insertBefore(b,d.firstChild)})}
 document.addEventListener('click',e=>{const dpb=e.target.closest&&e.target.closest('[data-dp]');if(dpb&&!dpb.disabled)return openDp(dpb);const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a]){if(e.target.closest('summary'))e.preventDefault();if(isObs()&&obsBlocked(b.dataset.a))return;ACT[b.dataset.a](b.dataset.id)}else if(e.target.tagName==='DIALOG'&&!/^(dc|dbk)/.test(e.target.id))e.target.close()});
 document.addEventListener('input',e=>{const rv=e.target.dataset.rcv;if(rv&&rcDraft)rcDraft[rv]=e.target.value;if(rcDraft&&(rv==='qty'||e.target.hasAttribute('data-rcunit')))rcFxUpd();const key=e.target.dataset.wovalue;if(key&&woDraft)woDraft[key]=e.target.value;if(e.target.id==='tkgst'||e.target.id==='tkk')tkRes();if(e.target.id==='dxn'){if(xeD)xeD.c='';rcXSug()}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
@@ -1921,13 +1950,28 @@ const b=cv&&await cvBlob(cv,'image/png');if(tk!==IMG.tk||!dl.open)return 0;
 if(!b){snd.warn();toast('Не удалось создать картинку');dl.classList.remove('busy');try{dl.close()}catch(e){}return 0}
 IMG.cv=cv;IMG.blob=b;IMG.o=o;IMG.name=(o.noOrder?'svodka-':'zakaz-')+(o.noOrder?dAdd(0):o.date)+'.png';if(IMG.url)URL.revokeObjectURL(IMG.url);IMG.url=URL.createObjectURL(b);$('#imgp').src=IMG.url;$('#imgp').hidden=false;$('#imgbusy').hidden=true;dl.classList.remove('busy');
 setTimeout(()=>{if(IMG.tk===tk&&IMG.cv===cv)pdfFromCanvas(cv).then(p=>{if(IMG.tk===tk&&IMG.cv===cv)IMG.pdf=p},()=>{})},700);return 1}
-const ordFinish=o=>{o.copied=true;upsert(o);L.draft=blank(L.draft.cook);saveL();IMG.tk++;try{$('#dimg').close()}catch(e){}try{if($('#dc').open)$('#cn').click()}catch(e){}try{$('#dr').close()}catch(e){}rAll();snd.ok();vib([60,40,60]);toast('✓ Отправлено и сохранено в истории')};
+const ordFinish=o=>{o.copied=true;upsert(o);L.draft=blank(L.draft.cook);saveL();IMG.tk++;try{$('#dimg').close()}catch(e){}try{$('#dsn').close()}catch(e){}try{if($('#dc').open)$('#cn').click()}catch(e){}try{$('#dr').close()}catch(e){}rAll();snd.ok();vib([60,40,60]);toast('✓ Отправлено и сохранено в истории')};
 async function imgShareFile(blob,name,type){const f=new File([blob],name,{type});
 try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:IMG.o.noOrder?'Сводка кухни · '+day(dAdd(0)):'Заказ на '+day(IMG.o.date)});return 1}}catch(e){if(e&&e.name==='AbortError')return -1;snd.warn();toast('Не удалось открыть «Поделиться». Нажмите «Скачать»');return -1}
 imgDownload(blob,name);toast('Файл сохранён — отправьте его из галереи или «Файлов» в мессенджер');return 0}
 Object.assign(ACT,{
 async ordimg(){if(!ORDCUR)return;IMG.fresh=!!ORDCUR.orderIn;await imgBuild(ORDCUR.o,ORDCUR.sel,ORDCUR.orderIn)},
 async himg(id){const o=ords().find(x=>x.id===id);if(!o)return;IMG.fresh=false;await imgBuild(o)},
+async snshare(){const S=SN;if(!S.o||S.busy)return;S.busy=1;try{const text=S.build(),title=snTitle();
+if(!S.blob){if(navigator.share){try{await navigator.share({text,title});snDone('share')}catch(e){if(!e||e.name!=='AbortError'){snd.warn();toast('Не удалось открыть «Поделиться». Нажмите «Копировать текст»')}}}else{if(await clip(text))snDone('copy');else{snd.warn();toast('Не удалось скопировать')}}return}
+const f=new File([S.blob],S.name,{type:'image/png'});let can=0;try{can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+if(can){try{navigator.clipboard.writeText(text).catch(()=>{})}catch(e){}
+try{await navigator.share({files:[f],text,title});snDone('share')}catch(e){if(e&&e.name==='AbortError')return;snd.warn();toast('Не удалось открыть «Поделиться». Нажмите «Копировать текст» или «Скачать картинку»')}return}
+const ok=await clip(text);imgDownload(S.blob,S.name);snDone('fallback',ok?'Текст скопирован, картинка сохранена — отправьте их вместе из мессенджера':'Картинка сохранена; текст скопировать не удалось')}finally{S.busy=0}},
+async sncopy(){const S=SN;if(!S.o||S.busy)return;S.busy=1;try{const m=S.build();if(!await clip(m)){snd.warn();toast('Не удалось скопировать. Разрешите доступ к буферу');return}
+snDone('copy',m.length>4000?`Скопировано (${m.length} симв.). Мессенджеры режут сообщения длиннее ~4000 символов`:'')}finally{S.busy=0}},
+async snimgonly(){const S=SN;if(!S.o||!S.blob||S.busy)return;S.busy=1;try{IMG.blob=S.blob;IMG.cv=S.cv;IMG.o=S.oo;IMG.name=S.name;IMG.fresh=S.orderIn;const r=await imgShareFile(S.blob,S.name,'image/png');if(r===1)snDone('img')}finally{S.busy=0}},
+async snpdf(){const S=SN;if(!S.o||!S.cv||S.busy)return;S.busy=1;try{IMG.cv=S.cv;IMG.o=S.oo;IMG.name=S.name;IMG.fresh=S.orderIn;let p=S.pdf;if(!p){toast('Готовлю PDF…');p=await pdfFromCanvas(S.cv);S.pdf=p}if(!p){snd.warn();toast('Не удалось создать PDF');return}const r=await imgShareFile(p,S.name.replace(/\.png$/,'.pdf'),'application/pdf');if(r===1)snDone('img')}finally{S.busy=0}},
+snsave(){const S=SN;if(!S.blob)return;imgDownload(S.blob,S.name);snd.ok();toast('✓ Картинка сохранена')},
+snzoom(){const S=SN;if(!S.blob)return;snd.tap();IMG.tk++;IMG.blob=S.blob;IMG.cv=S.cv;IMG.o=S.oo;IMG.name=S.name;IMG.fresh=S.orderIn;IMG.pdf=S.pdf;if(IMG.url)URL.revokeObjectURL(IMG.url);IMG.url=URL.createObjectURL(S.blob);const dl=$('#dimg');$('#imgp').src=IMG.url;$('#imgp').hidden=false;$('#imgbusy').hidden=true;dl.classList.remove('busy');if(!dl.open)dl.showModal()},
+snclose(){snd.tap();const d=$('#dsn');if(d.open)d.close()},
+dxc(id){const d=id&&document.getElementById(id);if(!d||!d.open)return;snd.tap();const CK=['close','clno','imgclose','ttlclose','ttsclose','pidno'],alt=[...d.querySelectorAll('button[data-a]')].find(b=>!b.classList.contains('dx')&&CK.includes(b.dataset.a)&&!b.disabled&&!b.closest('[hidden]'));
+if(alt){alt.click();return}try{d.dispatchEvent(new Event('cancel',{cancelable:true}))}catch(e){}if(d.open)d.close()},
 async imgshare(){if(!IMG.blob)return;const r=await imgShareFile(IMG.blob,IMG.name,'image/png');if(r===1){if(IMG.fresh)ordFinish(IMG.o);else{snd.ok();toast('✓ Готово')}}},
 async imgpdf(){if(!IMG.cv)return;let p=IMG.pdf;if(!p){toast('Готовлю PDF…');p=await pdfFromCanvas(IMG.cv)}if(!p){snd.warn();toast('Не удалось создать PDF');return}const r=await imgShareFile(p,IMG.name.replace(/\.png$/,'.pdf'),'application/pdf');if(r===1){if(IMG.fresh)ordFinish(IMG.o);else{snd.ok();toast('✓ Готово')}}},
 imgclose(){snd.tap();IMG.tk++;$('#dimg').close()},
@@ -1993,7 +2037,7 @@ const t=Math.max(Date.now(),OBS.last+1);OBS.last=t;const rec={m,p,t,by:String(OB
 if(v!==undefined&&v!==null){let j='';try{j=JSON.stringify(v)}catch(e){}if(j.length>30000){toast('Слишком большая правка');return}rec.v=j}
 const id=uid();OBS.ls.push({id,g:rec.g,d:rec.d,t});if(OBS.ls.length>60)OBS.ls.shift();LS.set('vip3-myprop',OBS.ls);
 mut0('PUT','proposals/'+id,rec);if(DATA&&DATA.proposals)delete DATA.proposals;
-if(Date.now()-OBS.nt>1500){OBS.nt=Date.now();snd.ok();toast('✎ Отправлено шефу на утверждение')}
+if(Date.now()-OBS.nt>1500){OBS.nt=Date.now();snd.ok();toast('✎ Шеф получил: '+String(rec.d||'').replace(/^✏️\s*/,'').slice(0,70)+' — ждёт утверждения')}
 rObs()}
 function rObs(){const b=$('#obsbar');if(!b)return;const on=isObs();b.hidden=!on;obsShell();if(!on)return;
 const e2=(OBS.cfg.mode||'view')==='edit',nn=OBS.nw&&OBS.cfg.n?OBS.cfg.n+' · ':'';b.textContent=(e2?'✎ Наблюдатель · '+nn+'правки идут шефу на утверждение':'👁 Наблюдатель · '+nn+'только просмотр')+(OBS.ls.length?' · ждут: '+OBS.ls.length:'');
@@ -2054,7 +2098,9 @@ Object.entries(raw).forEach(([id,r])=>{if(!r||typeof r!=='object')return;if(r.s)
 if(!apDivOK(r.m,r.p)){api('PATCH','proposals/'+id,{s:'no',dt:now}).catch(()=>{});return}
 const g=String(r.g||id);let o=by.get(g);if(!o){o={g,t:Number(r.t)||0,by:String(r.by||'Наблюдатель'),items:[]};by.set(g,o)}o.items.push({...r,id});if((Number(r.t)||0)>mx)mx=Number(r.t)||0});
 const l=[...by.values()];l.forEach(o=>o.items.sort((a,b)=>((a.t||0)-(b.t||0))||(a.id<b.id?-1:1)));l.sort((a,b)=>a.t-b.t);AP.g=l;AP.n=l.length;
-if(AP.mx>=0&&mx>AP.mx){snd.ok();vib(60);toast('🔔 '+(l.length?l[l.length-1].by:'Наблюдатель')+': ждёт вашего утверждения ('+AP.n+')')}AP.mx=Math.max(AP.mx,mx)}
+if(AP.mx>=0&&mx>AP.mx){snd.ok();vib(60);const lg=l.length?l[l.length-1]:null;toast('🔔 '+(lg?lg.by:'Наблюдатель')+(lg&&lg.items[0]?' предлагает: '+apFirst(lg):': ждёт утверждения')+(AP.n>1?' (ещё '+(AP.n-1)+')':''))}AP.mx=Math.max(AP.mx,mx)}
+// 9.9.22: первая строка «что предложено» — для уведомления шефу
+function apFirst(o){try{return String(apHuman(o.items[0])||'🔧 правка').replace(/^✏️\s*/,'').slice(0,90)}catch(e){return'правка'}}
 // 9.9.10: один раз выключаем запись старого общего наблюдателя (узел не удаляем: при откате на старые правила он иначе стал бы «включённым»)
 async function obsLegacyOff(){if(!isAdmin()||DEMO||!DB||LS.get('vip3-obgone',0))return;try{const c=await jget('access/obs');if(c&&typeof c==='object'&&c.on!==0)mut('PUT','access/obs',{on:0});LS.set('vip3-obgone',1)}catch(e){}}
 async function apLoad(force){if(!isAdmin()||DEMO||!DB||AP.busy)return;if(!force&&Date.now()-AP.t<2e4)return;AP.busy=1;try{obsLegacyOff()}catch(e){}
@@ -2065,7 +2111,7 @@ if(!M.size)return'<div class="api">🔧 Служебное обновление 
 return sh.map(([t,n])=>`<div class="api">${esc(t)}${n>1?` <em class="apx">×${n}</em>`:''}</div>`).join('')+(L.length>8?`<div class="api">…и ещё ${L.length-8}</div>`:'')}
 function rAp(){const b=$('#apbadge');if(b){b.hidden=!(AP.n&&isAdmin());b.textContent=AP.n>9?'9+':String(AP.n)}
 const sm=$('#adsA');if(sm)sm.textContent=AP.err?'⚠':AP.n?'ждут: '+AP.n:'';
-{const bar=$('#apbar'),on=!!(AP.n&&isAdmin());if(bar){bar.hidden=!on;if(on)bar.textContent='🔔 '+(AP.n>1?'Ждут вашего утверждения: '+AP.n:'Ждёт вашего утверждения')+(AP.g.length&&AP.g[0].by?' · '+AP.g[0].by:'')+' — открыть'}}
+{const bar=$('#apbar'),on=!!(AP.n&&isAdmin());if(bar){bar.hidden=!on;if(on){const lg=AP.g.length?AP.g[AP.g.length-1]:null;bar.textContent='🔔 '+(lg&&lg.by?lg.by+': ':'')+(lg&&lg.items&&lg.items[0]?apFirst(lg)+' · ':'')+(AP.n>1?'ждут утверждения: '+AP.n:'ждёт утверждения')+' — открыть'}}}
 if(!dialogOpen('#dt'))return;try{rObl()}catch(e){}const el=$('#apl');if(!el)return;
 el.innerHTML=AP.err?`<p class="small apw">Не удалось загрузить (${esc(AP.err)}). Опубликуйте новые правила Firebase — файл firebase-rules.json.</p>`:AP.g.length?AP.g.map(o=>`<div class="apg"><div class="apt"><b>${esc(o.by)}</b> · ${esc(tm(o.t))}</div>${apLines(o)}<div class="acts"><button class="p" data-a="apok" data-id="${esc(o.g)}">✓ Утвердить</button><button class="d" data-a="apno" data-id="${esc(o.g)}">✕ Отклонить</button></div></div>`).join('')+(AP.g.length>1?'<div class="acts"><button data-a="apokall">✓ Утвердить все</button><button class="d" data-a="apnoall">✕ Отклонить все</button></div>':''):'<p class="small">Нет правок на утверждение.</p>';
 }
