@@ -3,7 +3,7 @@ if(!window.HTMLDialogElement||typeof HTMLDialogElement.prototype.showModal!=='fu
 const CFG=Object.assign({dbUrl:'',projectId:'',apiKey:'',adminEmail:'admin@vip.local'},window.CONFIG||{});
 const NOCFG=!(CFG.dbUrl||CFG.projectId)||!CFG.apiKey,DEMO=NOCFG&&CFG.demo===true;let DB=String(CFG.dbUrl||'').replace(/\/+$/,'');
 const $=s=>document.querySelector(s),on=(s,t,...a)=>{const e=document.querySelector(s);if(e)e.addEventListener(t,...a)},dialogOpen=id=>$(id).hasAttribute('open'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),cssEsc=s=>window.CSS&&CSS.escape?CSS.escape(String(s)):String(s).replace(/[^a-zA-Z0-9_-]/g,'\\$&');
-const VER='9.9.26';
+const VER='9.9.27';
 if(!window.__vipHeal)window.__vipHeal=why=>{try{const n=Date.now(),l=+localStorage.getItem('vip3-heal')||0;if(why!=='manual'&&n-l<6e5)return;localStorage.setItem('vip3-heal',String(n))}catch{}
 fetch('manifest.webmanifest?vh='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;const P=[];try{if(navigator.serviceWorker)P.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(x=>x.unregister()))))}catch{}try{if(window.caches)P.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch{}return Promise.all(P.map(p=>p.catch(()=>{})))}).then(()=>Promise.all(['./','app.js','styles.css','config.js'].map(f=>fetch(f,{cache:'reload'}).catch(()=>{})))).then(()=>location.reload(),()=>{if(why==='manual')location.reload()})};
 try{const mv=document.querySelector('meta[name=vip-ver]'),cv=getComputedStyle(document.documentElement).getPropertyValue('--vip-ver').replace(/["'\s]/g,'');if((!mv||mv.content!==VER||cv!==VER)&&window.__vipHeal)window.__vipHeal('ver')}catch{}
@@ -1065,8 +1065,8 @@ const payChange=(t,d)=>{if(!isAdmin()||!pc)return;const v=String(t.value).trim()
 if(d.pset==='cur'){mut('PATCH','payroll/_cfg',{cur:v||'₽'});publishAll();snd.tap();return}
 if(d.pset){const n=Number(v.replace(',','.'));if(v!==''&&!(n>=0))return;mut('PATCH','payroll/'+pc,{[d.pset]:v===''?null:n});publishAcct(pc);snd.tap();setTimeout(rPayAdm,0);return}
 if(d.ph){const n=v===''?null:Number(v.replace(',','.'));if(n!==null&&!(n>=0))return;mut('PATCH','payroll/'+pc+'/hours',{[d.ph]:n});publishAcct(pc);snd.tap();setTimeout(rPayAdm,0)}};
-const rDiag=()=>{const o=Object.keys(ES).map(k=>k+':'+(ST.open[k]?'✓':'✗')).join('  ');
-$('#dinfo').textContent=[`Версия: ${VER}`,`Режим: ${DEMO?'ДЕМО (config.js не заполнен)':'облако'}`,`База: ${DB||'не найдена'}${DBV?' ✓':''}`,`Живая связь: ${ST.open.meta&&!metaBroken?'мгновенная (поток)':metaBroken?'быстрый опрос (обновите правила Firebase)':'быстрый опрос'}`,`В очереди на отправку: ${L.out.length}`,`Ответ базы: ${ST.okAt?Math.round((Date.now()-ST.okAt)/1e3)+' с назад':'нет'}`,`Последняя ошибка: ${ST.lastErr||'нет'}`,`Скачано сегодня: ${txFmt()}`,`Ошибок на телефоне: ${ERRS.length}`,`Телефон в сети: ${navigator.onLine?'да':'нет'}`,`Повара: ${team().length} · заказы: ${ords().length} · заготовок на день: ${Object.keys(dm()).length}`,`Автоочистка кэша: раз в 30 мин · последняя: ${CT.last?tm(CT.last):'ещё не было'}`,`Устройство: ${DEV}`].join('\n');$('#dlog').textContent=''};
+const rDiag=()=>{try{preLink(true)}catch(e){}const o=Object.keys(ES).map(k=>k+':'+(ST.open[k]?'✓':'✗')).join('  ');
+$('#dinfo').textContent=[`Версия: ${VER}${NEWV?' · на сайте сейчас: '+NEWV+(vCmp(NEWV,VER)>0?' (ЕСТЬ НОВЕЕ — нажмите «Обновить»)':' (совпадает)'):''}`,`Режим: ${DEMO?'ДЕМО (config.js не заполнен)':'облако'}`,`База: ${DB||'не найдена'}${DBV?' ✓':''}`,`Живая связь: ${ST.open.meta&&!metaBroken?'мгновенная (поток)':metaBroken?'быстрый опрос (обновите правила Firebase)':'быстрый опрос'}`,`В очереди на отправку: ${L.out.length}`,`Ответ базы: ${ST.okAt?Math.round((Date.now()-ST.okAt)/1e3)+' с назад':'нет'}`,`Последняя ошибка: ${ST.lastErr||'нет'}`,`Поток meta: ${ES.meta?(ES.meta.readyState===1?'открыт':ES.meta.readyState===2?'закрыт':'подключается'):'нет'} · последнее событие: ${ST.seen.meta?Math.round((Date.now()-ST.seen.meta)/1e3)+' с назад':'нет'} · пропущено потоком (поймано проверкой): ${ST.sseMiss||0}`,`Первая в очереди: ${L.out[0]?L.out[0].m+' '+L.out[0].p:'—'} · ждут входа руководителя: ${(L.hold||[]).length}`,`Данные свежие: prep ${rtFresh('prep')?'да':'нет'} · prepMeta ${rtFresh('prepMeta')?'да':'нет'} · диапазон ${rtFresh('prepUp')&&rtFresh('prepMetaUp')?'да':'нет'}${bqRangeOk?'':' (диапазон ещё не загружен)'}`,`Ошибки чтения: ${Object.entries(RF).map(([k,v])=>k+'×'+v.n).join(', ')||'нет'}`,`Сверка заказа с заготовками: ${PF.last||'пока не требовалась'}`,`Сайт предзаказов: ${preLinkTxt()}`,`Service Worker: ${(NF&&NF.swv)||'?'} · управляет страницей: ${(()=>{try{return navigator.serviceWorker&&navigator.serviceWorker.controller?'да':'нет'}catch{return'?'}})()}`,`Скачано сегодня: ${txFmt()}`,`Ошибок на телефоне: ${ERRS.length}`,`Телефон в сети: ${navigator.onLine?'да':'нет'}`,`Повара: ${team().length} · заказы: ${ords().length} · заготовок на день: ${Object.keys(dm()).length}`,`Автоочистка кэша: раз в 30 мин · последняя: ${CT.last?tm(CT.last):'ещё не было'}`,`Устройство: ${DEV}`].join('\n');$('#dlog').textContent=''};
 const histList=()=>{const q=(($('#hq')||{}).value||'').trim().toLowerCase();return ords().filter(o=>!q||(o.cook.n+' '+o.date+' '+day(o.date)+' '+o.items.map(i=>i.n).join(' ')).toLowerCase().includes(q))};
 const histRowSel=o=>{const on=MS.sel.has(o.id);return `<div class="hc ms${on?' sel':''}" data-a="mssel" data-id="${esc(o.id)}" role="checkbox" aria-checked="${on}"><span class="msc" aria-hidden="true">${on?'✓':''}</span><b>${esc(day(o.date))} · ${esc(o.cook.n)}</b><small>${esc(o.cook.r)} · ${o.items.length} поз. · ${new Date(o.created).toLocaleDateString('ru')} ${tm(o.created)}</small><div style="font-size:13px;margin-top:4px">${esc([...o.items].sort((a,b)=>(b.urg?1:0)-(a.urg?1:0)).slice(0,5).map(i=>(i.urg?'🚨 ':'')+i.n).join(', '))}${o.items.length>5?'…':''}</div></div>`};
 const rHist=()=>{const l=histList();{const mb=$('#hbk');if(mb)mb.innerHTML=msBar('hist')}
@@ -1151,6 +1151,7 @@ const ACT={
 async lvdel(k){if(!/^[\w-]{1,40}$/.test(k||'')||k===DEV)return;const x=LVO.find(z=>z.k===k);if(!await ask('Убрать запись?',`<p>${esc(x?liveName(x):'Кто-то')} · ${x?x.items.length:0} поз. ${x?'('+esc(liveAgo(x.t))+')':''}. Если человек всё ещё набирает заказ, запись появится снова.</p>`,'Да, убрать','Нет'))return;try{await api('DELETE','meta/live/'+k);if(DATA.meta&&DATA.meta.live)delete DATA.meta.live[k];liveCheck();rLive();snd.ok()}catch(e){snd.warn();toast('Не удалось убрать. Проверьте интернет')}},
 whopick(id){const k=team().find(x=>x.id===id);if(!k)return;L.me=k;if(!cnt()||!L.draft.cook)L.draft.cook=k;saveL();whoDone();$('#dwho').close();snd.ok();vib(25);rCooks();rPCooks();rShifts();if(tab==='sched')rSched();toast('Здравствуйте, '+k.n+' 👋')},
 whoskip(){whoDone();$('#dwho').close();snd.tap()},
+updnow(){snd.tap();try{LS.set('vip3-upd',{v:NEWV,t:Date.now()})}catch(e){}if(window.__vipHeal)window.__vipHeal('manual');else location.reload()},
 syncnow(){retryAt=0;failures=0;tokFail=0;if(L.hold&&L.hold.length)L.out.push(...L.hold.splice(0));saveL();snd.tap();toast('Отправляю…');flush();setSt()},
 loginrole(){{const u=$('#au');if(u)u.value=CFG.adminEmail}{const hh=$('#dah');if(hh)hh.textContent='Вход для руководителя'}snd.tap()},
 async login0(){const pw=$('#ap').value,role='adm',em=CFG.adminEmail;if(DEMO){AU.ok=true;ROLE='adm';$('#da').close();afterLogin();toast('Демо-режим: облако не настроено');return}
@@ -1436,7 +1437,7 @@ tkhint(kind){if(!tk)return;const t=dm()[tk.id],lib=t&&libItems().find(x=>nt(x.t)
 tksave(){if(!tk)return;const id=tk.id;if(!dm()[id])return;const t=$('#tkn').value.trim().replace(/\s+/g,' ');if(!t){snd.warn();toast('Введите название');return}{const rs=$('#tksv').value.trim();if($('#tkb').checked&&rs&&!normTm(rs)){snd.warn();toast('Время подачи, например 19:30');return}}const g=$('#tkb').checked?'banq':'main',k=$('#tkc').value||'other',ks=tk.kt?'user':(dm()[id].ks||'auto'),bid=g==='banq'?bqPick():null;let patch;
 if(tk.mode==='g'){const gs=Math.round(Number(String($('#tkgst').value).replace(',','.')))||0,k=fq($('#tkk').value);if(!k){snd.warn();toast('Сколько на одного гостя?');return}{const cg=g==='banq'?((bqFind(pd,bid)||{}).guests||0):guestsOf(pd);if(gs>0&&gs!==cg)mut('PUT',g==='banq'?`${bqP(pd,bid)}/guests`:`prepMeta/${pd}/guests`,gs)}patch={t,g,k:$('#tkc').value||'other',ks,q:null,pg:k,pu:$('#tkgu').value}}
 else{const n=fq($('#tkq').value),u=$('#tku').value;LS.set('vip3-tk-unit',u);patch={t,g,k,ks,q:n?`${fmtQ(n)} ${u}`:'',pg:null,pu:null}}
-{const sv=normTm($('#tksv').value);patch.sv=g==='banq'&&sv?sv:null;patch.bq=g==='banq'&&bid&&bid!=='0'?bid:null}{const dd=Math.round(Number(String(($('#tkd')||{}).value||'').replace(',','.')))||0;patch.dur=dd>0&&dd<=600?dd:null;if(!patch.dur&&dm()[id].tm)tmDrop(pd,id)}mut('PATCH',`prep/${pd}/${id}`,patch);libTouch(patch);$('#dtk').close();snd.ok()},
+{const sv=normTm($('#tksv').value);patch.sv=g==='banq'&&sv?sv:null;patch.bq=g==='banq'&&bid&&bid!=='0'?bid:null}{const dd=Math.round(Number(String(($('#tkd')||{}).value||'').replace(',','.')))||0;patch.dur=dd>0&&dd<=600?dd:null;if(!patch.dur&&dm()[id].tm)tmDrop(pd,id)}{const o0=dm()[id];if(o0&&o0.src==='pre'&&(patch.pg||String(patch.q||'')!==String(o0.q||'')))patch.mq=1}mut('PATCH',`prep/${pd}/${id}`,patch);libTouch(patch);$('#dtk').close();snd.ok()},
 async tkdel(){const id=tk&&tk.id;if(!id)return;await ACT.pdel(id);if(!dm()[id])$('#dtk').close()},
 gstedit(){$('#gsn').value=guestsOf(pd)||'';snd.tap();$('#dgs').showModal();setTimeout(()=>$('#gsn').focus(),60)},
 gstsave(){const n=Math.round(Number(String($('#gsn').value).replace(',','.')))||0;if(n>0)mut('PUT',`prepMeta/${pd}/guests`,n);else mut('DELETE',`prepMeta/${pd}/guests`);$('#dgs').close();snd.ok();rPrep()},
@@ -2291,7 +2292,7 @@ return[...m.values()].map(d=>({key:d.key,t:d.t,sv:d.sv,nt:d.nt.slice(0,120),q:d.
 // 9.9.1: блюда предзаказа попадают в «Заготовки» банкета сами (без кнопки). Блюдо, удалённое шефом, помечается в prepMeta/<день>/px и больше не возвращается.
 function preAdd(b,force){const have=(DATA.prep||{})[pd]||{},px=((DATA.prepMeta||{})[pd]||{}).px||{},pid=String(b.id).replace(/^pre_/,'');let n=0;
 preDishes(b).forEach((d,i)=>{if(have[d.key])return;if(!force&&(px[d.key]||PRA[pd+d.key]))return;PRA[pd+d.key]=1;const v=d.sv||b.time||'';
-mut('PUT',`prep/${pd}/${d.key}`,{t:d.t,q:d.q,g:'banq',bq:b.id,k:'other',ks:'auto',c:Date.now()+i,src:'pre',pid,...(d.nt?{pn:d.nt}:{}),...(v?{sv:v,svs:v}:{})});if(px[d.key])mut('DELETE',`prepMeta/${pd}/px/${d.key}`);n++});return n}
+mut('PUT',`prep/${pd}/${d.key}`,{t:d.t,q:d.q,oq:d.q,g:'banq',bq:b.id,k:'other',ks:'auto',c:Date.now()+i,src:'pre',pid,...(d.nt?{pn:d.nt}:{}),...(v?{sv:v,svs:v}:{})});if(px[d.key])mut('DELETE',`prepMeta/${pd}/px/${d.key}`);n++});return n}
 function autoPre(){if(isObs()||DEMO||!DB||tab!=='prep'||rangePend())return;
 if(!String(MV.prep||'').startsWith('prep/'+pd+'|')||!String(MV.prepMeta||'').startsWith('prepMeta/'+pd+'|'))return;
 let n=0;bqList(pd).forEach(b=>{if(b.src==='pre'&&b.pi)n+=preAdd(b,0)});if(n){try{rPrep()}catch(e){}}}
@@ -2304,6 +2305,20 @@ const preLinkTxt=()=>{if(!PLI)return'… проверяю связь с сайт
 const preLinkPaint=()=>{const e=document.getElementById('prelink');if(e){const t=preLinkTxt();if(e.textContent!==t)e.textContent=t;e.className='prelink '+(/^⚠/.test(t)?'bad':'ok')}};
 async function preLink(force){if(DEMO||!DB||!AU.rt||PLB||(!force&&Date.now()-PLAt<8000))return;PLB=1;PLAt=Date.now();try{const j=await jget('notify/pre/info');PLI=j&&typeof j==='object'?j:{t:0,n:0,err:'нет данных от Worker'}}catch{}PLB=0;preLinkPaint()}
 setInterval(()=>{if(document.hidden||tab!=='prep'||!document.getElementById('prelink'))return;preLinkPaint();preLink()},5000);
+// 9.9.27: версия приложения всегда видна в углу шапки — по любому скриншоту сразу ясно, что за версия на телефоне
+try{const h=document.getElementById('hdr');if(h&&!h.querySelector('.vchip')){const v=document.createElement('span');v.className='vchip';v.textContent='v'+VER;v.setAttribute('aria-hidden','true');h.appendChild(v)}}catch(e){}
+// 9.9.27: проверка «лежит ли на сайте версия новее» — в обход кэша приложения (раньше телефон мог молча сидеть на старой версии)
+let NEWV='',VWB=0;const vNum=v=>String(v).split('.').map(x=>parseInt(x,10)||0),vCmp=(a,b)=>{const x=vNum(a),y=vNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+function updBar(){let b=document.getElementById('updbar');if(!NEWV||vCmp(NEWV,VER)<=0){if(b)b.remove();return}
+if(!b){b=document.createElement('div');b.id='updbar';b.setAttribute('role','status');document.body.appendChild(b)}
+b.innerHTML='<span>⬆ Вышла новая версия <b>'+esc(NEWV)+'</b> (у вас '+esc(VER)+')</span><button class="p" data-a="updnow">Обновить</button>'}
+async function verWatch(){if(VWB||DEMO||document.hidden||!navigator.onLine||!/^https?:$/.test(location.protocol))return;VWB=1;
+try{const r=await fetchFast('index.html?vh='+Date.now(),{cache:'no-store'},8000);if(r.ok){const m=/name="vip-ver" content="([0-9.]+)"/.exec(await r.text());if(m){NEWV=m[1];updBar();
+ if(vCmp(NEWV,VER)>0){let t={};try{t=LS.get('vip3-upd',{})||{}}catch(e){}
+  const idle=()=>!L.out.length&&!dialogOpen('#dd')&&!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+  // сам обновляется, когда телефон «свободен» (нет несохранённого и открытых окон) — но не чаще раза в 10 минут на одну версию, чтобы не зациклиться
+  if(!(t.v===NEWV&&Date.now()-(t.t||0)<6e5)){setTimeout(()=>{try{if(vCmp(NEWV,VER)>0&&idle()){LS.set('vip3-upd',{v:NEWV,t:Date.now()});window.__vipHeal&&window.__vipHeal('manual')}}catch(e){}},25000)}}}}}catch(e){}VWB=0}
+setInterval(verWatch,9e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(verWatch,1500)});setTimeout(verWatch,4000);
 const preSync=()=>{if(DEMO||!PREW||!navigator.onLine||Date.now()-PRK<2e4)return;PRK=Date.now();try{fetch(PREW+'/presync',{method:'POST',mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}};
 setInterval(()=>{if(!document.hidden&&tab==='prep')preSync()},3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='prep')preSync()});setTimeout(async()=>{await preLoadW();if(tab==='prep')preSync()},3200);
 // 9.9.2: «приготовлено частично» — сделано 10 из 20, остаток виден в списке, в сообщении и переносится на следующий день
@@ -2560,13 +2575,47 @@ W('PUT',`prep/${P}/${tid}`,{t:c.n,q,g:'main',k:'other',ks:'user',c:Date.now()+ci
 if(!mk||(any&&mk!==P))W('PUT',`prepMeta/${D}/tg/${r.box}`,P)}}
 if(PPF.size)ttPpFix(PPF,W);
 return res}
-function ttSoon(){clearTimeout(TTT);TTT=setTimeout(()=>{try{ttSeedAuto()}catch(e){console.error('ttSeed',e)}try{ttRelink()}catch(e){console.error('ttRelink',e)}try{ttAdopt()}catch(e){console.error('ttAdopt',e)}try{ttClean()}catch(e){console.error('ttClean',e)}try{autoTtk()}catch(e){console.error('autoTtk',e)}},500)}
-function autoTtk(){if(isObs()||DEMO||!DB||tab!=='prep'||rangePend()||!bqRangeOk||TT.busy)return;
+// ---- 9.9.27: блюда предзаказа сверяются с заказом САМИМ приложением ----
+// Раньше число порций, удаление блюда и время подачи менял только Worker; если он не успел/не обновлён — «внутри банкета» блюда новые, а в заготовках старые.
+// Теперь тот же расчёт делает и приложение (идемпотентно, одинаково на всех телефонах): oq = «число из заказа, которое мы уже применили», mq = правка вручную.
+const PF={sig:'',at:0,tm:0};
+// 9.9.27: «данные свежие» — всё, что приложение знает по meta, уже скачано (иначе устаревший телефон мог бы переписать чужие, более новые числа)
+const dataFresh=()=>rtFresh('prepUp')&&rtFresh('prepMetaUp')&&(tab!=='prep'||(rtFresh('prep')&&rtFresh('prepMeta')));
+const rtFresh=k=>{try{const r=routeMap()[k];if(!r)return false;const m=DATA.meta||{};return MV[k]===r[0]+'|'+(r[1]||'')+'#'+(r[3]==='range'?rangeSig(m):(m[mkey(r[0])]||0))}catch(e){return false}};
+function preFitPlan(){const today=dAdd(0),end=dAdd(BQ_SPAN,today),pr=DATA.prep||{},pm=DATA.prepMeta||{},upd=[],del=[];let tc=0;
+for(const day of Object.keys(pm)){if(!RXD.test(day)||day<today||day>end)continue;const bm=pm[day]&&pm[day].b;if(!bm||typeof bm!=='object')continue;const tasks=pr[day]&&typeof pr[day]==='object'?pr[day]:{};
+ for(const bid of Object.keys(bm)){const b=bqFind(day,bid);if(!b||b.src!=='pre'||!b.pi)continue;const ds=preDishes(b);if(!ds.length)continue;const live=new Map(ds.map(d=>[d.key,d]));
+  for(const id of Object.keys(tasks)){const t=tasks[id];if(!t||typeof t!=='object'||t.src!=='pre'||t.g!=='banq'||t.tk||String(t.bq)!==String(b.id))continue;const d=live.get(id);
+   if(!d){if(t.kp)continue;if(t.done||t.by||t.dq>0)tc++;del.push(`prep/${day}/${id}`);continue}
+   const p={},cq=t.q==null?'':String(t.q),dq=String(d.q||'');
+   if(cq===dq){if(t.oq!==dq)p.oq=dq}
+   else if(!dq){if(t.oq!==dq)p.oq=dq}
+   else if(t.oq!==undefined&&t.oq===dq){/* заказ не менялся, число правили вручную — не трогаем */}
+   else if(t.oq===undefined&&(t.mq||t.pg)){p.oq=dq}
+   else{p.q=dq;p.oq=dq;if(t.pg){p.pg=null;p.pu=null}if(t.mq)p.mq=null}
+   if((t.pn||'')!==(d.nt||''))p.pn=d.nt||null;
+   const wsv=d.sv||b.time||'';if(wsv&&(t.svs||'')!==wsv){p.sv=wsv;p.svs=wsv}
+   if(Object.keys(p).length)upd.push([`prep/${day}/${id}`,p])}}}
+return{upd,del,tc}}
+function preFit(){if(isObs()||DEMO||!DB||tab!=='prep'||!bqRangeOk||rangePend()||TT.busy||MS.k||!dataFresh()){PF.sig='';return}
+const o=preFitPlan();if(!o.upd.length&&!o.del.length){PF.sig='';return}
+const sig=JSON.stringify([o.upd,o.del]),now=Date.now(),need=o.del.length?(o.tc?8000:4000):2000;
+// страховка от «устаревших» данных: та же картина должна держаться ≥2 с (удаление — ≥4 с, с отметками — ≥8 с), и данные банкета/заготовок свежие
+if(PF.sig!==sig){PF.sig=sig;PF.at=now;clearTimeout(PF.tm);PF.tm=setTimeout(ttSoon,need+400);return}
+if(now-PF.at<need){clearTimeout(PF.tm);PF.tm=setTimeout(ttSoon,need+200-(now-PF.at)+300);return}
+PF.sig='';TT.busy=1;try{
+const ops=o.tc?o.del.map(p=>{const b=ujClone(atPath(p));return{m:'DELETE',p,b:b?{...b,kp:1}:b,a:null}}).filter(x=>x.b!=null):[];
+MBATCH=1;try{o.upd.forEach(([p,v])=>mut0('PATCH',p,v));o.del.forEach(p=>mut0('DELETE',p))}finally{MBATCH=0}saveL();setSt();flush();
+if(o.tc&&ops.length){UJ.st.push({id:uid(),gt:'pf'+now,t:now,k:'cloud',ops,lab:'Блюдо убрано из заказа · заготовок: '+o.del.length+' (с отметками: '+o.tc+')'});ujNotify()}
+const nq=o.upd.filter(x=>'q' in x[1]).length;PF.last=tm(Date.now())+' · порций обновлено '+nq+', блюд убрано '+o.del.length;if(o.del.length||nq)toast('🔗 Заказ изменён: '+(nq?'порций обновлено — '+nq:'')+(nq&&o.del.length?', ':'')+(o.del.length?'блюд убрано — '+o.del.length+(o.tc?' (с отметками: '+o.tc+')':''):''));
+try{rPrep();rBq()}catch(e){}}finally{TT.busy=0}}
+function ttSoon(){clearTimeout(TTT);TTT=setTimeout(()=>{try{ttSeedAuto()}catch(e){console.error('ttSeed',e)}try{preFit()}catch(e){console.error('preFit',e)}try{ttRelink()}catch(e){console.error('ttRelink',e)}try{ttAdopt()}catch(e){console.error('ttAdopt',e)}try{ttClean()}catch(e){console.error('ttClean',e)}try{autoTtk()}catch(e){console.error('autoTtk',e)}},500)}
+function autoTtk(){if(isObs()||DEMO||!DB||tab!=='prep'||rangePend()||!bqRangeOk||TT.busy||!dataFresh())return;
 if(!String(MV.ttk||'').startsWith('ttk|')||!(DATA.ttk&&DATA.ttk.d))return;if(!ttAuto())return;
 TT.busy=1;try{const r=ttRun({raw:1,skip:ttAdoptPlan().cand});if(r.made||r.upd||r.mv){try{rPrep();rBq()}catch(e){}}}finally{TT.busy=0}}
 // ---- 9.9.24: банкет «переехал» (другая дата) → компоненты ТТК переезжают вместе с ним; «банкет удалён» — только когда это точно ----
 // данные загружены полностью: диапазон дат пришёл, в пути нет своих записей prep/prepMeta
-function ttSure(){return!!(DB&&bqRangeOk&&!rangePend()&&String(MV.prepUp||'').startsWith('prep|')&&String(MV.prepMetaUp||'').startsWith('prepMeta|'))}
+function ttSure(){return!!(DB&&bqRangeOk&&!rangePend()&&dataFresh()&&String(MV.prepUp||'').startsWith('prep|')&&String(MV.prepMetaUp||'').startsWith('prepMeta|'))}
 // компонент ТТК относится к банкету, которого точно нет (ни записи банкета, ни его блюд на этой дате)
 function ttGhost(z){const d=z&&z.tkd,b=z&&z.tkb;if(!d||b==null||b==='')return false;if(!ttSure())return false;const t=dAdd(0);if(d<t||d>dAdd(BQ_SPAN,t))return false;return!bqFind(d,String(b))}
 // id компонента = tk_<хэш(дата|банкет|блюдо)>_<компонент>, метка prepMeta/<дата>/tg/<хэш> = день, где лежат заготовки. При смене даты/банкета хэш другой — переименовываем и переносим метку,
@@ -2647,7 +2696,7 @@ if(t.done||t.by||t.dq>0||t.q!==t.tkq){if(t.tkb==null||t.tkb===''||!bqFind(t.tkd,
 del.push(`prep/${day}/${id}`);
 if(t.tkb!==undefined&&t.tkb!==null){const bx=fnv36(t.tkd+'|'+t.tkb+'|'+t.tks),tg=((((DATA.prepMeta||{})[t.tkd])||{}).tg)||{};if(tg[bx]!==undefined)tgs.set(`prepMeta/${t.tkd}/tg/${bx}`,1)}}}
 return{del,tg:[...tgs.keys()],kept,tc}}
-function ttClean(){if(isObs()||DEMO||!DB||tab!=='prep'||!bqRangeOk||rangePend()||TT.busy||MS.k||!String(MV.prepUp||'').startsWith('prep|')||!String(MV.prepMetaUp||'').startsWith('prepMeta|')){OR.sig='';return}
+function ttClean(){if(isObs()||DEMO||!DB||tab!=='prep'||!bqRangeOk||rangePend()||TT.busy||MS.k||!dataFresh()||!String(MV.prepUp||'').startsWith('prep|')||!String(MV.prepMetaUp||'').startsWith('prepMeta|')){OR.sig='';return}
 const o=ttOrph();if(!o.del.length){OR.sig='';return}
 const sig=o.del.length+'|'+o.del[0]+'|'+o.del[o.del.length-1]+'|'+o.tc,now=Date.now(),need=o.tc?8000:4000;
 // страховка от «ложной сироты»: то же самое должно быть видно и через ≥4 с (для «тронутых» — ≥8 с): данные догрузились, запись не в пути
