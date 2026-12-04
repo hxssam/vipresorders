@@ -1,3 +1,4 @@
+// 9.9.24: банкет из предзаказа удаляется, только если заказ пропал из Firestore ≥2 мин подряд (≥15 мин, если пропало сразу ≥3) и не при пустой/сбойной выдаче — см. evPre.
 // ВИАЙПИ РЕСТОБАР КУХНЯ — Worker 9.9.8 на Cloudflare (бесплатный тариф): настоящие push-уведомления + синхронизация предзаказов.
 // Telegram больше не нужен. Cron раз в минуту + «толчок» /poke из приложения (мгновенная отправка).
 // Секреты (в коде их нет):
@@ -221,9 +222,12 @@ function makeBot(env){
  async function evPre(now,cfg,force){if(!PRE_PW||cfg.pre===0)return;const T=NOW(),P=N.pre&&typeof N.pre==='object'?N.pre:{},pi=P.info&&typeof P.info==='object'?P.info:{};if(!force&&T-(Number(pi.t)||0)<45e3)return;
   if(!room(10))throw bud();PTW.n=0;const from=addDays(now.date,-1),info={t:T,n:0,w:0,d:0,tw:0,err:''};let map=P.map&&typeof P.map==='object'?{...P.map}:{},changed=false;const touched=new Set();
   try{const docs=await preQuery(from),cur=new Map();let keys='';
-   for(const d of docs){const id=String(d.name||'').split('/').pop();if(!/^[A-Za-z0-9_-]{1,40}$/.test(id))continue;const n=preNorm(id,fsObj(d.fields||{}),d);if(n){cur.set(id,n);if(!keys)keys=n.keys}}
+   const inv=new Set();
+   for(const d of docs){const id=String(d.name||'').split('/').pop();if(!/^[A-Za-z0-9_-]{1,40}$/.test(id))continue;const o=fsObj(d.fields||{}),n=preNorm(id,o,d);if(n){cur.set(id,n);if(!keys)keys=n.keys}
+    else if(!/^(cancel|reject|delet|отмен)/.test(String(pick(o,['status','state'])||'').toLowerCase()))inv.add(id)}// 9.9.24: заказ есть, но дата пустая/неверная (правят на сайте) — это не «удалён»
    info.n=cur.size;info.k=keys.slice(0,200);const full=docs.length<300;
    const tch=new Set();
+   for(const[id,m]of Object.entries(map))if(m&&m.x&&(cur.has(id)||inv.has(id))){delete m.x;changed=true}
    for(const[id,n]of cur){const m=map[id];if(m&&m.s===n.sig)continue;if(!room(9)){info.more=1;break}
     if(m&&m.d!==n.date){await del(`prepMeta/${m.d}/b/pre_${id}`);touched.add(m.d);if(m.tk&&m.tk.length){await wTasks(m.d,Object.fromEntries(m.tk.map(k=>[k,null])));tch.add(m.d)}}
     const o=(m&&m.o)||Date.parse(docs.find(x=>String(x.name).endsWith('/'+id)).createTime)||T,rec=n.rec,bid='pre_'+id,tk=m&&m.d===n.date&&Array.isArray(m.tk)?m.tk:[];
@@ -235,7 +239,12 @@ function makeBot(env){
     for(const k of tk)if(!live.has(k)&&ex&&ex[k])upd[k]=null;
     if(Object.keys(upd).length){const okw=await wTasks(n.date,upd);tch.add(n.date);if(!okw){info.more=1;break}}
     map[id]={d:n.date,s:n.sig,o,tk:keep,tm:rec.time||''};changed=true;info.w++}
-   if(full&&!info.more)for(const[id,m]of Object.entries(map)){if(cur.has(id))continue;if(m.d<from){if(m.d<addDays(now.date,-10)){delete map[id];changed=true}continue}if(!room(6)){info.more=1;break}await del(`prepMeta/${m.d}/b/pre_${id}`);touched.add(m.d);if(m.tk&&m.tk.length){await wTasks(m.d,Object.fromEntries(m.tk.map(k=>[k,null])));tch.add(m.d)}delete map[id];changed=true;info.d++}
+   if(full&&!info.more){
+    // 9.9.24: банкет из предзаказа убираем, только если заказ пропал из выдачи не «на мгновение»: отсутствует ≥2 мин (≥15 мин, если разом пропало много) — сбой/пустой ответ Firestore больше ничего не удаляет
+    const ab=Object.entries(map).filter(([id,m])=>m&&!cur.has(id)&&!inv.has(id)&&m.d>=from),lv=Object.values(map).filter(m=>m&&m.d>=from).length,mass=ab.length>=3&&ab.length*2>=lv,GR=mass?9e5:12e4;
+    for(const[id,m]of Object.entries(map)){if(cur.has(id)||inv.has(id))continue;if(m.d<from){if(m.d<addDays(now.date,-10)){delete map[id];changed=true}continue}
+     if(!m.x){m.x=T;changed=true;info.g=(info.g||0)+1;continue}if(T-m.x<GR){info.g=(info.g||0)+1;continue}
+     if(!room(6)){info.more=1;break}await del(`prepMeta/${m.d}/b/pre_${id}`);touched.add(m.d);if(m.tk&&m.tk.length){await wTasks(m.d,Object.fromEntries(m.tk.map(k=>[k,null])));tch.add(m.d)}delete map[id];changed=true;info.d++}}
    for(const d of touched){if(!room(3))break;await put('meta/prepMeta_'+d,T)}
    for(const d of tch){if(!room(3))break;await put('meta/prep_'+d,T)}
    if(changed&&room(3))await put('notify/pre/map',map)}

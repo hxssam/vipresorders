@@ -459,6 +459,29 @@
         "r": {
           ".validate": "newData.isString() && newData.val().length <= 60"
         },
+        "fn": {
+          "$fid": {
+            ".validate": "$fid.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['a', 'd', 't'])",
+            "a": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 10000000"
+            },
+            "d": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "c": {
+              ".validate": "newData.isString() && newData.val().length <= 8"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
         "$other": {
           ".validate": false
         }

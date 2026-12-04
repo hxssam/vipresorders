@@ -3,7 +3,7 @@ if(!window.HTMLDialogElement||typeof HTMLDialogElement.prototype.showModal!=='fu
 const CFG=Object.assign({dbUrl:'',projectId:'',apiKey:'',adminEmail:'admin@vip.local'},window.CONFIG||{});
 const NOCFG=!(CFG.dbUrl||CFG.projectId)||!CFG.apiKey,DEMO=NOCFG&&CFG.demo===true;let DB=String(CFG.dbUrl||'').replace(/\/+$/,'');
 const $=s=>document.querySelector(s),on=(s,t,...a)=>{const e=document.querySelector(s);if(e)e.addEventListener(t,...a)},dialogOpen=id=>$(id).hasAttribute('open'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),cssEsc=s=>window.CSS&&CSS.escape?CSS.escape(String(s)):String(s).replace(/[^a-zA-Z0-9_-]/g,'\\$&');
-const VER='9.9.24';
+const VER='9.9.25';
 if(!window.__vipHeal)window.__vipHeal=why=>{try{const n=Date.now(),l=+localStorage.getItem('vip3-heal')||0;if(why!=='manual'&&n-l<6e5)return;localStorage.setItem('vip3-heal',String(n))}catch{}
 fetch('manifest.webmanifest?vh='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;const P=[];try{if(navigator.serviceWorker)P.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(x=>x.unregister()))))}catch{}try{if(window.caches)P.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch{}return Promise.all(P.map(p=>p.catch(()=>{})))}).then(()=>Promise.all(['./','app.js','styles.css','config.js'].map(f=>fetch(f,{cache:'reload'}).catch(()=>{})))).then(()=>location.reload(),()=>{if(why==='manual')location.reload()})};
 try{const mv=document.querySelector('meta[name=vip-ver]'),cv=getComputedStyle(document.documentElement).getPropertyValue('--vip-ver').replace(/["'\s]/g,'');if((!mv||mv.content!==VER||cv!==VER)&&window.__vipHeal)window.__vipHeal('ver')}catch{}
@@ -2395,7 +2395,7 @@ ujGroup().ops.push(op);ujNotify()}
 function ujGroup(){let g=UJ.cur;if(!g||g.gt!==gestT||UJ.st[UJ.st.length-1]!==g){g=UJ.cur={id:uid(),gt:gestT,t:Date.now(),k:'cloud',ops:[]};UJ.st.push(g)}return g}
 function ujPrune(){const now=Date.now();UJ.st=UJ.st.filter(s=>now-s.t<UJ_KEEP&&!s.bad&&(s.k!=='cloud'||s.ops.length));if(UJ.st.length>30)UJ.st=UJ.st.slice(-30);if(UJ.cur&&!UJ.st.includes(UJ.cur))UJ.cur=null}
 function ujName(o){const x=o.m==='PATCH'?(atPath(o.p)||{}):(o.a||o.b)||{};return String(x&&typeof x==='object'?(x.t||x.n||x.title||x.name||''):'').slice(0,50)}
-function ujLabel(s){if(s.k==='draft')return s.lab;const ops=s.ops,dl=ops.filter(o=>o.a==null&&o.m!=='PATCH');
+function ujLabel(s){if(s.k==='draft'||s.lab)return s.lab;const ops=s.ops,dl=ops.filter(o=>o.a==null&&o.m!=='PATCH');
 if(dl.length===ops.length){if(ops.length>1)return 'Удалено: '+ops.length+' '+ruCount(ops.length,'запись','записи','записей');let d='';try{d=trDesc(ops[0].p,ops[0].b)}catch(e){}return 'Удалено: '+String(d||ops[0].p).slice(0,60)}
 const ar=UJ_AREA[ops[0].p.split('/')[0]]||'данные',nm=ops.length===1?ujName(ops[0]):'';
 return (ops.every(o=>o.b==null&&o.m!=='PATCH')?'Добавлено: ':'Изменено: ')+ar+(nm?' · «'+nm+'»':ops.length>1?' ×'+ops.length:'')}
@@ -2502,25 +2502,55 @@ function ttMatch(ix,name){const n=ttNorm(name);if(!n)return'';const a=ix.al[fnv3
 // блюда одного банкета (задачи g:'banq', созданные предзаказом или вручную) → совпадение с ТТК
 function ttScan(D,b,ix){const ds=(DATA.prep||{})[D]||{};
 return Object.entries(ds).filter(([id,t])=>t&&t.t&&t.g==='banq'&&!t.tk&&bqOf(t)===b.id).sort((p,q)=>(p[1].c||0)-(q[1].c||0)).map(([id,t])=>{const did=ttMatch(ix,t.t),dish=did?ix.by.get(did):null,n=ttCount(t);return{id,t:t.t,n,did,dish,box:fnv36(D+'|'+b.id+'|'+id)}})}
-function ttRun(o){o=o||{};const list=ttList(),res={made:0,upd:0,mv:0,ok:0,miss:[]};if(!list.length)return res;const ix=ttIdx(list),today=dAdd(0),near=dAdd(3),W=o.raw?mut0:mut;
+// ---- 9.9.25: заказ изменили на сайте предзаказов → заготовки меняются сразу, и «тронутые» тоже ----
+// количество «число + единица» → в базовых единицах (кг→г, л→мл); f — множитель единицы
+function ttQn(s){const m=/^\s*(\d+(?:[.,]\d+)?)\s*(.*)$/.exec(String(s||'').replace(/\u00a0/g,' '));if(!m)return null;const n=Number(m[1].replace(',','.')),f={'кг':1000,'г':1,'л':1000,'мл':1}[m[2].trim()]||1;return n>0?{n,f}:null}
+// что записать в «тронутую» заготовку при новом количестве q и числе порций r.n. Уже приготовленное (готово или часть) сохраняется как количество:
+// хватает → «готово», не хватает → «приготовлено X, осталось Y»; ничего не приготовлено — просто новые числа
+function ttFit(e,q,r){const P={q,tkq:q,tkc:r.n,pn:r.pn,tkn:r.nm},on=ttQn(e.q),nn=ttQn(q);if(!on||!nn)return P;
+const had=e.done?on.n*on.f:Math.min(Number(e.dq)||0,on.n)*on.f,nb=nn.n*nn.f;if(!(had>0))return P;
+if(had+.011*nn.f>=nb){if(e.done)return P;const w=e.by||e.dqb;
+if(w){P.done=true;P.by=w;P.at=Date.now();P.dq=null;P.dqa=null;P.dqb=null;P.pp=null}else P.dq=r2q(Math.max(0,nn.n-.01));return P}
+const d=r2q(had/nn.f);
+if(e.done){P.done=null;P.at=null;P.dq=d;P.dqa=Date.now();P.dqb=e.by||null;P.pp=null}else if(d!==Number(e.dq))P.dq=d;
+return P}
+// «приготовлено N из M порций» (pp) хранится на каждой заготовке блюда. После смены чисел: если у всех не готовых есть одно и то же N — общее число порций N сохраняется, доля каждой заготовки пересчитывается
+// под новое M (N ≥ M → всё готово); иначе N пересчитывается из самих заготовок: у всех одна и та же доля — pp восстанавливается, нет — сбрасывается (строки всё равно показывают «осталось»)
+function ttPpFix(S,W){const pr=DATA.prep||{};
+for(const key of S){const i=key.indexOf('|'),day=key.slice(0,i),tk=key.slice(i+1),m=pr[day];if(!m||typeof m!=='object')continue;
+const rows=Object.entries(m).filter(([id,t])=>t&&typeof t==='object'&&t.tk===tk&&t.tkd),M=ttPM(rows.map(x=>x[1])),ar=rows.filter(x=>!x[1].done);if(!(M>0)||!ar.length)continue;
+const qs=ar.map(([id,t])=>qtyN(t,day));if(qs.some(x=>!x))continue;
+const pp=ar.map(([id,t])=>Number(t.pp)||0),w=(ar.find(([id,t])=>t.by||t.dqb)||[])[1],ac=w?(w.dqb||w.by||null):null;
+if(pp.every(x=>x>0&&Math.abs(x-pp[0])<.0001)){const N=pp[0];
+if(N+.005>=M&&ac){ar.forEach(([id,t])=>W('PATCH',`prep/${day}/${id}`,{done:true,by:t.by||t.dqb||ac,at:Date.now(),dq:null,dqa:null,dqb:null,pp:null}));continue}
+ar.forEach(([id,t],k)=>{const d=Math.min(ttPd(qs[k].n,N,M),Math.max(0,r2q(qs[k].n-.01)));if(Math.abs((Number(t.dq)||0)-d)>.0001)W('PATCH',`prep/${day}/${id}`,{dq:d,dqa:Date.now(),...(ac&&!t.dqb?{dqb:ac}:{})})});continue}
+let N=0;
+if(ar.every(([id,t])=>Number(t.dq)>0)){const c=[Math.round(Number(ar[0][1].dq)*M/qs[0].n*100)/100,Math.round(ar.reduce((a,[id,t],k)=>a+Number(t.dq)*M/qs[k].n,0)/ar.length*100)/100];
+for(const x of c){if(x>0&&x<M&&ar.every(([id,t],k)=>Math.abs(Number(t.dq)-ttPd(qs[k].n,x,M))<=.011)){N=x;break}}}
+ar.forEach(([id,t])=>{const cur=Number(t.pp)||0;if(N>0){if(Math.abs(cur-N)>.0001)W('PATCH',`prep/${day}/${id}`,{pp:N})}else if(t.pp!=null)W('PATCH',`prep/${day}/${id}`,{pp:null})})}}
+function ttRun(o){o=o||{};const list=ttList(),res={made:0,upd:0,mv:0,ok:0,miss:[]};if(!list.length)return res;const ix=ttIdx(list),today=dAdd(0),near=dAdd(3),W=o.raw?mut0:mut,PPF=new Set();
 const src=o.d?[{d:o.d,b:bqFind(o.d,o.bid)}]:upBqAll().map(x=>({d:x.d,b:x.b}));
 for(const x of src){const D=x.d,b=x.b;if(!b||D<today)continue;const tg=(((DATA.prepMeta||{})[D])||{}).tg||{};
-for(const r of ttScan(D,b,ix)){if(o.only&&!o.only.has(r.id))continue;if(!r.did){res.miss.push({d:D,id:r.id,t:r.t,n:r.n});continue}if(!r.dish.i.length)continue;if(r.n<=0){res.miss.push({d:D,id:r.id,t:r.t,n:0,nq:1});continue}res.ok++;
+for(const r of ttScan(D,b,ix)){if(o.only&&!o.only.has(r.id))continue;if(o.skip&&o.skip.has(r.id))continue;if(!r.did){res.miss.push({d:D,id:r.id,t:r.t,n:r.n});continue}if(!r.dish.i.length)continue;if(r.n<=0){res.miss.push({d:D,id:r.id,t:r.t,n:0,nq:1});continue}res.ok++;
 const P=ttPlace(D,r.dish.ld),mk=typeof tg[r.box]==='string'&&RXD.test(tg[r.box])?tg[r.box]:'';
 if(!o.force){if(!mk&&P>near)continue;if(mk&&mk<today)continue}
 const locs=[...new Set([mk,P].filter(Boolean))];let any=0;
 r.dish.i.forEach((c,ci)=>{const tid='tk_'+r.box+'_'+c.id,q=ttFmt(c.q*r.n,c.u),pn=fmtQ(r.n)+' × '+fmtQ(c.q)+' '+c.u;let at='',e=null;for(const l of locs){const z=((DATA.prep||{})[l]||{})[tid];if(z&&z.t){at=l;e=z;break}}
-if(e){if(e.done||e.by||e.dq>0||e.q!==e.tkq)return;
+if(e){const man=e.q!==e.tkq;if(e.kp)W('PATCH',`prep/${at}/${tid}`,{kp:null});
+// 9.9.25: заказ изменили — новое число порций получают и «тронутые» заготовки (готово / взято / частично): приготовленное не пропадает, а «осталось» пересчитывается. Количество, исправленное руками, не трогаем — обновляем только число порций
+if(e.done||e.by||e.dq>0||man){if(e.tkc===r.n&&(man||e.tkq===q))return;
+W('PATCH',`prep/${at}/${tid}`,man?{tkc:r.n,pn,tkn:r.dish.n}:ttFit(e,q,{n:r.n,pn,nm:r.dish.n}));res.upd++;res.tch=(res.tch||0)+1;if(e.tk)PPF.add(at+'|'+e.tk);return}
 if(at>P&&at>=today){mut0('DELETE',`prep/${at}/${tid}`);mut0('PUT',`prep/${P}/${tid}`,{...e,q,tkq:q,tkc:r.n,pn,tkn:r.dish.n});res.mv++;any=1;return}
 if(e.tkq===q&&e.tkc===r.n)return;W('PATCH',`prep/${at}/${tid}`,{q,tkq:q,tkc:r.n,pn,tkn:r.dish.n});res.upd++;return}
 if(mk&&!o.force)return;
 W('PUT',`prep/${P}/${tid}`,{t:c.n,q,g:'main',k:'other',ks:'user',c:Date.now()+ci,src:'ttk',tk:r.did,tkn:r.dish.n,tkb:b.id,tkd:D,tks:r.id,tkc:r.n,tkq:q,pn});res.made++;any=1});
 if(!mk||(any&&mk!==P))W('PUT',`prepMeta/${D}/tg/${r.box}`,P)}}
+if(PPF.size)ttPpFix(PPF,W);
 return res}
-function ttSoon(){clearTimeout(TTT);TTT=setTimeout(()=>{try{ttSeedAuto()}catch(e){console.error('ttSeed',e)}try{ttRelink()}catch(e){console.error('ttRelink',e)}try{ttClean()}catch(e){console.error('ttClean',e)}try{autoTtk()}catch(e){console.error('autoTtk',e)}},500)}
+function ttSoon(){clearTimeout(TTT);TTT=setTimeout(()=>{try{ttSeedAuto()}catch(e){console.error('ttSeed',e)}try{ttRelink()}catch(e){console.error('ttRelink',e)}try{ttAdopt()}catch(e){console.error('ttAdopt',e)}try{ttClean()}catch(e){console.error('ttClean',e)}try{autoTtk()}catch(e){console.error('autoTtk',e)}},500)}
 function autoTtk(){if(isObs()||DEMO||!DB||tab!=='prep'||rangePend()||!bqRangeOk||TT.busy)return;
 if(!String(MV.ttk||'').startsWith('ttk|')||!(DATA.ttk&&DATA.ttk.d))return;if(!ttAuto())return;
-TT.busy=1;try{const r=ttRun({raw:1});if(r.made||r.upd||r.mv){try{rPrep();rBq()}catch(e){}}}finally{TT.busy=0}}
+TT.busy=1;try{const r=ttRun({raw:1,skip:ttAdoptPlan().cand});if(r.made||r.upd||r.mv){try{rPrep();rBq()}catch(e){}}}finally{TT.busy=0}}
 // ---- 9.9.24: банкет «переехал» (другая дата) → компоненты ТТК переезжают вместе с ним; «банкет удалён» — только когда это точно ----
 // данные загружены полностью: диапазон дат пришёл, в пути нет своих записей prep/prepMeta
 function ttSure(){return!!(DB&&bqRangeOk&&!rangePend()&&String(MV.prepUp||'').startsWith('prep|')&&String(MV.prepMetaUp||'').startsWith('prepMeta|'))}
@@ -2565,26 +2595,56 @@ if(RL.sig!==sig){RL.sig=sig;RL.at=now;clearTimeout(RL.tm);RL.tm=setTimeout(ttSoo
 if(now-RL.at<4000){clearTimeout(RL.tm);RL.tm=setTimeout(ttSoon,4200-(now-RL.at)+400);return}
 RL.sig='';TT.busy=1;try{MBATCH=1;try{pl.groups.forEach(g=>g.ops.forEach(o=>mut0(o[0],o[1],o[2])))}finally{MBATCH=0}saveL();setSt();flush();
 const n=pl.groups.reduce((a,g)=>a+g.n,0);toast('🔗 Банкет перенесён — заготовки по ТТК переехали вместе с ним: '+n);try{rPrep();rBq()}catch(e){}}finally{TT.busy=0}}
+// ---- 9.9.25: у блюда в заказе поменялся «ключ» (время подачи, название) — заготовки переезжают на новое блюдо вместе с отметками ----
+// Осиротевшая группа (банкет есть, блюда-источника нет) ↔ блюдо этого же банкета без своих заготовок и с тем же блюдом ТТК: ровно одно к одному, иначе не трогаем
+function ttAdoptPlan(){const res={groups:[],cand:new Set(),skip:new Set()};if(!ttSure())return res;
+const list=ttList();if(!list.length)return res;
+const ix=ttIdx(list),today=dAdd(0),end=dAdd(BQ_SPAN,today),pr=DATA.prep||{},gm=new Map();
+for(const day of Object.keys(pr)){if(!RXD.test(day))continue;const m=pr[day];if(!m||typeof m!=='object')continue;
+for(const id of Object.keys(m)){const t=m[id];if(!t||typeof t!=='object'||!t.tk||!t.tkd||!t.tks||t.tkb==null||t.tkb===''||t.tkd<today||t.tkd>end)continue;
+const sm=pr[t.tkd];if(sm&&typeof sm==='object'&&sm[t.tks])continue;if(!bqFind(t.tkd,String(t.tkb)))continue;
+const k=t.tkd+'|'+t.tkb+'|'+t.tks;let g=gm.get(k);if(!g)gm.set(k,g={d:t.tkd,b:String(t.tkb),tk:t.tk,tks:String(t.tks),L:[]});g.L.push({d:day,k:id,t})}}
+if(!gm.size)return res;
+const bm=new Map();gm.forEach(g=>{const k=g.d+'|'+g.b;let a=bm.get(k);if(!a)bm.set(k,a=[]);a.push(g)});
+for(const gs of bm.values()){const D=gs[0].d,b=bqFind(D,gs[0].b);if(!b)continue;
+const has=new Set(bqTk(D,b.id).map(x=>String(x.t.tks))),cs=ttScan(D,b,ix).filter(r=>r.did&&r.dish&&r.dish.i.length&&r.n>0&&!has.has(r.id));
+for(const g of gs){const sg=gs.filter(x=>x.tk===g.tk),cc=cs.filter(r=>r.did===g.tk);if(sg.length!==1||cc.length!==1)continue;
+const r=ttMoveOps(g.L,D,b.id,()=>cc[0].id);if(r.bad||!r.ops.length)continue;
+res.groups.push({d:D,id:b.id,n:g.L.length,ops:r.ops,from:g.tks,to:cc[0].id});res.cand.add(cc[0].id);g.L.forEach(x=>res.skip.add(x.d+'/'+x.k))}}
+return res}
+var AD={sig:'',at:0,tm:0};
+function ttAdopt(){if(isObs()||DEMO||!DB||tab!=='prep'||TT.busy||MS.k||!ttSure()){AD.sig='';return}
+const pl=ttAdoptPlan();if(!pl.groups.length){AD.sig='';return}
+const sig=pl.groups.map(g=>g.d+'|'+g.id+'|'+g.from+'>'+g.to+'#'+g.n).join(';'),now=Date.now();
+if(AD.sig!==sig){AD.sig=sig;AD.at=now;clearTimeout(AD.tm);AD.tm=setTimeout(ttSoon,4600);return}
+if(now-AD.at<4000){clearTimeout(AD.tm);AD.tm=setTimeout(ttSoon,4200-(now-AD.at)+400);return}
+AD.sig='';TT.busy=1;try{MBATCH=1;try{pl.groups.forEach(g=>g.ops.forEach(o=>mut0(o[0],o[1],o[2])))}finally{MBATCH=0}saveL();setSt();flush();
+toast('🔗 Блюдо в заказе изменилось — заготовки и отметки сохранены: '+pl.groups.reduce((a,g)=>a+g.n,0));try{rPrep();rBq()}catch(e){}}finally{TT.busy=0}}
 // ---- 9.9.14: «осиротевшие» заготовки — заказ удалён на сайте предзаказов (или банкет/блюдо удалили вручную) ----
-// Заготовка ТТК осиротела, если блюда-источника (prep/<дата банкета>/<tks>) больше нет. Нетронутые (никто не взял, не отметил, количество не правили) убираются сами
-// вместе с меткой prepMeta/<дата банкета>/tg/<хэш> — если заказ вернётся, заготовки пересоздадутся. Тронутые остаются с предупреждением «блюда уже нет в банкете».
+// Заготовка ТТК осиротела, если блюда-источника (prep/<дата банкета>/<tks>) больше нет. 9.9.25: убираются сами и нетронутые, и «тронутые» (взяли, отметили, правили), если сам БАНКЕТ на месте —
+// значит, блюдо убрали из заказа; на «тронутые» появляется плашка «↩ Вернуть». Если нет и банкета — «призрак»: остаётся с предупреждением, убирает человек (кнопка «🧹 Убрать»).
+// Вместе с заготовками уходит метка prepMeta/<дата банкета>/tg/<хэш> — если блюдо вернётся в заказ, заготовки создадутся заново.
 var OR={sig:'',at:0,tm:0};
-function ttOrph(){const today=dAdd(0),end=dAdd(BQ_SPAN,today),pr=DATA.prep||{},tgs=new Map(),del=[],rl=ttRelinkPlan().skip;let kept=0;
+function ttOrph(){const today=dAdd(0),end=dAdd(BQ_SPAN,today),pr=DATA.prep||{},tgs=new Map(),del=[],rl=ttRelinkPlan().skip,ad=ttAdoptPlan().skip;let kept=0,tc=0;
 for(const day of Object.keys(pr)){if(!RXD.test(day))continue;const m=pr[day];if(!m||typeof m!=='object')continue;
 for(const id of Object.keys(m)){const t=m[id];if(!t||typeof t!=='object'||!t.tk||!t.tkd||!t.tks||t.tkd<today||t.tkd>end)continue;
-const sm=pr[t.tkd];if(sm&&typeof sm==='object'&&sm[t.tks])continue;if(rl.has(day+'/'+id))continue;
-if(t.done||t.by||t.dq>0||t.q!==t.tkq){kept++;continue}
+const sm=pr[t.tkd];if(sm&&typeof sm==='object'&&sm[t.tks])continue;const pa=day+'/'+id;if(rl.has(pa)||ad.has(pa))continue;
+if(t.kp){kept++;continue}// «Вернуть» из плашки ставит kp: человек решил оставить — автоматически не убираем (на всех телефонах)
+if(t.done||t.by||t.dq>0||t.q!==t.tkq){if(t.tkb==null||t.tkb===''||!bqFind(t.tkd,String(t.tkb))){kept++;continue}tc++}
 del.push(`prep/${day}/${id}`);
 if(t.tkb!==undefined&&t.tkb!==null){const bx=fnv36(t.tkd+'|'+t.tkb+'|'+t.tks),tg=((((DATA.prepMeta||{})[t.tkd])||{}).tg)||{};if(tg[bx]!==undefined)tgs.set(`prepMeta/${t.tkd}/tg/${bx}`,1)}}}
-return{del,tg:[...tgs.keys()],kept}}
+return{del,tg:[...tgs.keys()],kept,tc}}
 function ttClean(){if(isObs()||DEMO||!DB||tab!=='prep'||!bqRangeOk||rangePend()||TT.busy||MS.k||!String(MV.prepUp||'').startsWith('prep|')||!String(MV.prepMetaUp||'').startsWith('prepMeta|')){OR.sig='';return}
 const o=ttOrph();if(!o.del.length){OR.sig='';return}
-const sig=o.del.length+'|'+o.del[0]+'|'+o.del[o.del.length-1],now=Date.now();
-// страховка от «ложной сироты»: то же самое должно быть видно и через ≥4 с (данные догрузились, запись не в пути)
-if(OR.sig!==sig){OR.sig=sig;OR.at=now;clearTimeout(OR.tm);OR.tm=setTimeout(ttSoon,4600);return}
-if(now-OR.at<4000){clearTimeout(OR.tm);OR.tm=setTimeout(ttSoon,4200-(now-OR.at)+400);return}
-OR.sig='';TT.busy=1;try{MBATCH=1;try{o.del.forEach(p=>mut0('DELETE',p));o.tg.forEach(p=>mut0('DELETE',p))}finally{MBATCH=0}saveL();setSt();flush();
-toast('🧹 Блюд уже нет в банкете — убрано заготовок: '+o.del.length);try{rPrep();rBq()}catch(e){}}finally{TT.busy=0}}
+const sig=o.del.length+'|'+o.del[0]+'|'+o.del[o.del.length-1]+'|'+o.tc,now=Date.now(),need=o.tc?8000:4000;
+// страховка от «ложной сироты»: то же самое должно быть видно и через ≥4 с (для «тронутых» — ≥8 с): данные догрузились, запись не в пути
+if(OR.sig!==sig){OR.sig=sig;OR.at=now;clearTimeout(OR.tm);OR.tm=setTimeout(ttSoon,need+600);return}
+if(now-OR.at<need){clearTimeout(OR.tm);OR.tm=setTimeout(ttSoon,need+200-(now-OR.at)+400);return}
+OR.sig='';TT.busy=1;try{
+const ops=o.tc?[...o.del,...o.tg].map(p=>{const b=ujClone(atPath(p));return{m:'DELETE',p,b:b&&p.indexOf('prep/')===0?{...b,kp:1}:b,a:null}}).filter(x=>x.b!=null):[];
+MBATCH=1;try{o.del.forEach(p=>mut0('DELETE',p));o.tg.forEach(p=>mut0('DELETE',p))}finally{MBATCH=0}saveL();setSt();flush();
+if(o.tc&&ops.length){UJ.st.push({id:uid(),gt:'tt'+now,t:now,k:'cloud',ops,lab:'Блюдо убрано из заказа · заготовок: '+o.del.length+' (с отметками: '+o.tc+')'});ujNotify()}
+toast('🧹 Блюдо убрано из заказа — убрано заготовок: '+o.del.length+(o.tc?' (с отметками: '+o.tc+')':''));try{rPrep();rBq()}catch(e){}}finally{TT.busy=0}}
 // ---- «Основные заготовки»: коробки по блюдам ----
 function ttFio(s){const w=String(s||'').trim().split(/\s+/);return w.length===3&&w.every(q=>/^[А-ЯЁ][а-яё-]+$/.test(q))?w[0]+' '+w[1][0]+'. '+w[2][0]+'.':String(s||'').trim()}
 function ttBqL(z){const b=z&&z.tkd&&z.tkb!=null&&z.tkb!==''?bqFind(z.tkd,String(z.tkb)):null;return b?ttFio(bqName(b,bqList(z.tkd))):''}
@@ -2669,8 +2729,10 @@ if(r.n<=0){res.miss.push({...r,nq:1});continue}
 res.ok++;
 const P=ttPlace(D,r.dish.ld),mk=typeof tg[r.box]==='string'&&RXD.test(tg[r.box])?tg[r.box]:'',locs=[...new Set([mk,P].filter(Boolean))],cnt={new:0,upd:0,mv:0,ok:0,done:0,lock:0,edit:0};
 const items=r.dish.i.map(c=>{const tid='tk_'+r.box+'_'+c.id,q=ttFmt(c.q*r.n,c.u);let at='',e=null;for(const l of locs){const z=(pr[l]||{})[tid];if(z&&z.t){at=l;e=z;break}}
-let st='new';if(e)st=e.done?'done':(e.by||e.dq>0)?'lock':e.q!==e.tkq?'edit':(e.tkq===q&&e.tkc===r.n)?'ok':'upd';
-if((st==='ok'||st==='upd')&&at>P&&at>=dAdd(0))st='mv';
+let st='new',tch=false;if(e){const man=e.q!==e.tkq;tch=!!(e.done||e.by||e.dq>0||man);
+// 9.9.25: изменилось число порций — обновится и «тронутая» заготовка (кроме количества, исправленного руками)
+st=(!man&&(e.tkq!==q||e.tkc!==r.n))?'upd':e.done?'done':(e.by||e.dq>0)?'lock':man?'edit':'ok'}
+if(!tch&&(st==='ok'||st==='upd')&&at>P&&at>=dAdd(0))st='mv';
 cnt[st]++;res.exp++;if(e){res.have++;res.places.add(at)}if(st==='done')res.done++;if(st==='new')res.need++;if(st==='upd'||st==='mv')res.upd++;
 return{c,tid,q,at,st,old:e?String(e.q||''):''}});
 res.rows.push({id:r.id,box:r.box,t:r.t,n:r.n,dish:r.dish,P,mk,items,cnt,act:cnt.new+cnt.upd+cnt.mv>0})}
