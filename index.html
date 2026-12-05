@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="vip-ver" content="9.9.29">
+<meta name="vip-ver" content="9.9.30">
 <meta name="theme-color" content="#4338ca" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0d17" media="(prefers-color-scheme: dark)">
 <script>try{var d=document.documentElement,g=localStorage.getItem("vip3-gate"),r=localStorage.getItem("vip3-rt");if(g!=="\"2\""||!r||r==="\"\"")d.className+=" locked"}catch(e){document.documentElement.className+=" locked"}</script>
@@ -259,7 +259,7 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <dialog id="dl"><h2 id="lltitle">Добавить заготовку в архив</h2><div class="lbl">Название</div><input id="llt" maxlength="80" placeholder="Например, Соус заготовленный"><div class="row2"><div><div class="lbl">Количество</div><input id="llq" maxlength="20" placeholder="Например, 2 кг"></div><div><div class="lbl">Группа</div><select id="llg"></select></div></div><div class="lbl" style="margin-top:8px">Категория</div><select id="llc"></select><div class="acts"><button class="p" data-a="libsave">Сохранить</button><button class="g" data-a="close">Отмена</button></div></dialog>
 <dialog id="du"><h2 id="utitle">Username</h2><div class="lbl">Username (для упоминания в сообщении)</div><input id="uu" maxlength="40" placeholder="например, ali_cook" autocapitalize="off" autocomplete="off"><div class="acts"><button class="p" data-a="usave">Сохранить</button><button class="g" data-a="close">Отмена</button></div></dialog>
 <dialog id="dtk"><h2 id="tkh">Заготовка</h2>
-<input id="tkn" maxlength="80" aria-label="Название">
+<div class="tkhead"><input id="tkn" maxlength="80" aria-label="Название"><input type="checkbox" id="tkur" class="urgcb"><label for="tkur" class="urgtog" title="Срочно — сделать в первую очередь" aria-label="Срочно — сделать в первую очередь">🔥</label></div>
 <div class="seg" id="tkm" style="margin-top:10px"><button data-a="tkmode" data-id="n">Порции</button><button data-a="tkmode" data-id="g">👥 По гостям</button></div>
 <div id="tkNum"><div class="tkrow"><div class="st"><button data-a="tkdec" aria-label="Меньше">−</button><input id="tkq" inputmode="decimal" placeholder="Сколько" autocomplete="off"><button data-a="tkinc" aria-label="Больше">+</button></div><select id="tku"></select></div><div class="chips wrap" style="margin-top:8px"><button class="chip" data-a="tkset" data-id="10">10</button><button class="chip" data-a="tkset" data-id="20">20</button><button class="chip" data-a="tkset" data-id="30">30</button><button class="chip" data-a="tkset" data-id="50">50</button><button class="chip" data-a="tkset" data-id="80">80</button><button class="chip" data-a="tkset" data-id="100">100</button></div></div>
 <div id="tkG" hidden><div class="row2"><label><div class="lbl">Гостей в этот день</div><input id="tkgst" inputmode="numeric" placeholder="например, 80" autocomplete="off"></label><label><div class="lbl">На 1 гостя</div><input id="tkk" inputmode="decimal" value="1" autocomplete="off"></label></div><div class="row2"><select id="tkgu"></select><div class="small" id="tkres" style="margin:0;align-self:center"></div></div><div class="small">Число гостей меняется в одном месте — все количества пересчитаются сами.</div></div>
@@ -267,7 +267,6 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <div class="lbl" style="margin:12px 0 4px">Категория</div><select id="tkc"></select><div class="small" id="tkcs" style="margin-top:6px"></div>
 <div class="lbl" style="margin:12px 0 4px">⏱ Таймер, мин (необязательно)</div><input id="tkd" inputmode="numeric" maxlength="3" placeholder="например, 18 — варка риса" autocomplete="off">
 <label class="chk"><input type="checkbox" id="tkb"> 🎉 Банкет</label>
-<label class="chk urgchk"><input type="checkbox" id="tkur"> 🔥 Срочно — сделать в первую очередь</label>
 <div id="tkbqb" hidden><div class="lbl" style="margin:10px 0 4px">Какой банкет</div><select id="tkbq" aria-label="Банкет"></select></div>
 <div id="tksvb" hidden><div class="lbl" style="margin:10px 0 4px">🕐 Время подачи</div><input id="tksv" data-tm inputmode="numeric" maxlength="5" placeholder="19:30" autocomplete="off" enterkeyhint="done" aria-label="Время подачи"></div>
 <div class="acts"><button class="p" data-a="tksave">Сохранить</button><button class="g" data-a="close">Отмена</button><button class="d" data-a="tkdel">Удалить</button></div></dialog>

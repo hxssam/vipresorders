@@ -1,4 +1,4 @@
-:root{--vip-ver:"9.9.29"}
+:root{--vip-ver:"9.9.30"}
 :root{--bg:#f1f2f9;--sf:#fff;--tx:#141726;--mu:#5b6080;--ac:#4338ca;--ac3:#7c3aed;--ac2:#eceafd;--ln:#dfe1ef;--wa:#b45309;--rd:#c81e1e;--ok:#047857;--okbg:#e2f5ed;--grad:linear-gradient(135deg,#4338ca,#7c3aed);--sh:0 6px 20px #2a2e6b1f;--r:16px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b0d17;--sf:#141829;--tx:#eceefb;--mu:#9a9fc4;--ac:#8b8dfa;--ac3:#c084fc;--ac2:#202550;--ln:#272c49;--wa:#fbbf24;--rd:#f87171;--ok:#34d399;--okbg:#10332a;--grad:linear-gradient(135deg,#5457e8,#7e3fe0);--sh:0 6px 22px #0008}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1589,10 +1589,16 @@ dialog.sht[open]{display:flex;flex-direction:column;max-height:92dvh}
 .shsel .chip{min-height:44px;padding:6px 14px}
 .shsel .dp{flex:1 1 170px;width:auto;min-width:150px;min-height:44px;padding:6px 12px;font-size:14px}
 /* срочно */
-.urgb{display:inline-flex;align-items:center;gap:3px;margin:0 6px 2px 0;padding:2px 9px;min-height:26px;border-radius:999px;border:1.5px solid #e11d48;background:#fff1f2;color:#be123c;font-size:12px;font-weight:800;line-height:1.2}
+.urgb{display:inline-flex;align-items:center;gap:3px;margin:0 6px 2px 0;padding:2px 9px;min-height:26px;border-radius:999px;border:1.5px solid var(--rd);background:color-mix(in srgb,var(--rd) 14%,var(--sf));color:var(--rd);font-size:12px;font-weight:800;line-height:1.2}
 .pr.urg{border-color:#e11d48;border-left-width:5px;background:color-mix(in srgb,#e11d48 7%,var(--sf))}
-.gh.urgh{color:#be123c;margin-top:4px}
-.urgchk{border:1.5px solid #fecdd3;background:#fff1f2;border-radius:12px;padding:8px 10px;margin-top:10px;font-weight:700}
+.gh.urgh{color:var(--rd);margin-top:4px}
+/* 9.9.30: «Срочно» — компактная кнопка-эмодзи рядом с названием (цвета из темы, читается и в тёмной) */
+.tkhead{display:flex;align-items:center;gap:8px}.tkhead #tkn{flex:1;min-width:0}
+.urgcb{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.urgtog{flex:none;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;border:1.5px solid var(--ln);background:var(--sf);font-size:26px;line-height:1;cursor:pointer;filter:grayscale(1);opacity:.55;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,opacity .15s,background .15s,border-color .15s}
+.urgtog:active{transform:scale(.92)}
+.urgcb:checked+.urgtog{filter:none;opacity:1;border-color:var(--rd);background:color-mix(in srgb,var(--rd) 20%,var(--sf));box-shadow:0 0 0 3px color-mix(in srgb,var(--rd) 24%,transparent)}
+.urgcb:focus-visible+.urgtog{outline:2px solid var(--ac);outline-offset:2px}
 /* приёмка: калькулятор взвешивания */
 .rc-calc{display:grid;gap:6px;padding:8px;border-radius:12px;background:var(--ac2)}
 .rcc-in{display:flex;gap:8px}.rcc-in input{flex:1;min-width:0;font-size:17px}.rcc-in button{flex:0 0 52px;font-size:22px;font-weight:800}
@@ -1602,7 +1608,7 @@ dialog.sht[open]{display:flex;flex-direction:column;max-height:92dvh}
 /* пароли / часы для руководителя */
 .pwt{font-weight:800;letter-spacing:.05em;cursor:pointer;padding:0 4px;border-radius:6px;background:var(--ac2)}
 .pwt.mu{font-weight:500;letter-spacing:0;background:none;opacity:.75}
-.hrm{color:#b45309;cursor:pointer}
+.hrm{color:var(--wa);cursor:pointer}
 .pwcur{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:var(--ac2)}
 .pwcur .pwe{min-height:34px;padding:2px 12px;margin-left:6px}
 /* обязательные часы */
