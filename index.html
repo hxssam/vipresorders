@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="vip-ver" content="9.9.27">
+<meta name="vip-ver" content="9.9.28">
 <meta name="theme-color" content="#4338ca" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0d17" media="(prefers-color-scheme: dark)">
 <script>try{var d=document.documentElement,g=localStorage.getItem("vip3-gate"),r=localStorage.getItem("vip3-rt");if(g!=="\"2\""||!r||r==="\"\"")d.className+=" locked"}catch(e){document.documentElement.className+=" locked"}</script>
@@ -75,7 +75,7 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <div class="card phd">
 <div class="chips pck" id="pcooks" aria-label="Я работаю"></div>
 <div class="phd-r1"><div class="seg" id="pseg"><button data-a="pday" data-id="-1">Вчера</button><button data-a="pday" data-id="today">Сегодня</button><button data-a="pday" data-id="1">Завтра</button></div><button class="chip pin-toggle" id="ppin" data-a="ptpin" aria-pressed="false" title="Закрепить день" aria-label="Закрепить день">📌</button></div>
-<div class="phd-r2"><button type="button" class="dp" id="pdate" data-dp data-title="День подготовки" value="" aria-label="Другой день" aria-haspopup="dialog">Другой день</button><span class="pinfo" id="pinfo"></span></div>
+<div class="phd-r2"><button type="button" class="dp" id="pdate" data-dp data-title="День подготовки" value="" aria-label="Другой день" aria-haspopup="dialog">Другой день</button><span class="pinfo" id="pinfo"></span><button type="button" class="chip" id="pcarry" data-a="pcarry" title="Перенести невыполненные заготовки с прошлых дней на этот день">↩ Остатки</button></div>
 <div class="pbar"><i id="pfill"></i><u id="pfill2"></u></div>
 <div class="pin-label" id="ppinlabel" hidden>Закреплённые дни</div><div class="chips pin-list" id="ppins" aria-label="Закреплённые дни подготовки"></div>
 </div>
@@ -320,7 +320,7 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <dialog id="dgs"><h2>Сколько гостей?</h2><input id="gsn" inputmode="numeric" placeholder="например, 80" autocomplete="off"><div class="small">Все заготовки «по числу гостей» в этот день пересчитаются автоматически.</div><div class="acts"><button class="p" data-a="gstsave">Сохранить</button><button class="g" data-a="close">Отмена</button></div></dialog>
 <dialog id="dpid" class="pidd" aria-labelledby="pidh"><h2 id="pidh">Пароль</h2><div class="small" style="margin:0 0 8px">Введите свой пароль. Он запомнится на этом телефоне — повторно вводить не придётся.</div><form id="pidf" autocomplete="on" onsubmit="return false"><input id="pidv" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Пароль" enterkeyhint="go"><div class="pide" id="pide" role="alert"></div><div class="acts"><button class="g" type="button" data-a="pidno">Отмена</button><button class="p" type="submit" id="pidgo" data-a="pidgo">Войти</button></div></form></dialog>
 <dialog id="dpw"><h2 id="pwh">Пароль кабинета</h2><div class="small" style="margin:0 0 8px">Этим личным паролем повар входит в приложение (его имя + этот пароль) и в свой кабинет с часами и зарплатой. Минимум 6 символов. Запишите и передайте повару — без пароля он не увидит ничего.</div><input id="pwv" autocomplete="off" autocapitalize="off" placeholder="Новый пароль"><div class="acts"><button class="p" data-a="pwsave">Сохранить</button><button class="g" data-a="close">Отмена</button><button class="d" id="pwdel" data-a="pwdel">Отключить доступ</button></div></dialog>
-<dialog id="dd"><h2>Связь и диагностика</h2><pre class="msg" id="dinfo"></pre><pre class="msg" id="dlog" style="margin-top:8px"></pre><div class="acts"><button class="p" data-a="dtest">Проверить связь</button><button data-a="dre">Переподключить</button></div><div class="acts"><button data-i="go">📲 Установить на главный экран</button></div><div class="acts"><button class="d" data-a="dclr">Сбросить кэш</button><button class="g" data-a="close">Закрыть</button></div></dialog>
+<dialog id="dd"><h2>Связь и диагностика</h2><pre class="msg" id="dinfo"></pre><pre class="msg" id="dlog" style="margin-top:8px"></pre><div class="acts"><button class="p" data-a="dtest">Проверить связь</button><button data-a="dre">Переподключить</button></div><div class="acts"><button data-a="dexp">📤 Выгрузить диагностику</button><button id="dsendb" data-a="dsend" hidden>📎 Отправить файл</button></div><div class="acts"><button data-a="dfix">🔧 Пересобрать заготовки из заказов</button></div><div class="acts"><button data-i="go">📲 Установить на главный экран</button></div><div class="acts"><button class="d" data-a="dclr">Сбросить кэш</button><button class="g" data-a="close">Закрыть</button></div></dialog>
 <dialog id="de"><h2>Изменить товар</h2><div class="lbl">Название</div><input id="en" maxlength="90"><div class="lbl f">Единица по умолчанию</div><select id="eu"></select><p class="small">Изменение увидят все повара.</p><div class="acts"><button class="p" data-a="saveprod">Сохранить</button><button class="g" data-a="close">Отмена</button></div></dialog>
 
 <dialog id="dp"><h2>Новый товар</h2>

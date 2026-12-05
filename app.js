@@ -3,7 +3,7 @@ if(!window.HTMLDialogElement||typeof HTMLDialogElement.prototype.showModal!=='fu
 const CFG=Object.assign({dbUrl:'',projectId:'',apiKey:'',adminEmail:'admin@vip.local'},window.CONFIG||{});
 const NOCFG=!(CFG.dbUrl||CFG.projectId)||!CFG.apiKey,DEMO=NOCFG&&CFG.demo===true;let DB=String(CFG.dbUrl||'').replace(/\/+$/,'');
 const $=s=>document.querySelector(s),on=(s,t,...a)=>{const e=document.querySelector(s);if(e)e.addEventListener(t,...a)},dialogOpen=id=>$(id).hasAttribute('open'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),cssEsc=s=>window.CSS&&CSS.escape?CSS.escape(String(s)):String(s).replace(/[^a-zA-Z0-9_-]/g,'\\$&');
-const VER='9.9.27';
+const VER='9.9.28';
 if(!window.__vipHeal)window.__vipHeal=why=>{try{const n=Date.now(),l=+localStorage.getItem('vip3-heal')||0;if(why!=='manual'&&n-l<6e5)return;localStorage.setItem('vip3-heal',String(n))}catch{}
 fetch('manifest.webmanifest?vh='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;const P=[];try{if(navigator.serviceWorker)P.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(x=>x.unregister()))))}catch{}try{if(window.caches)P.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch{}return Promise.all(P.map(p=>p.catch(()=>{})))}).then(()=>Promise.all(['./','app.js','styles.css','config.js'].map(f=>fetch(f,{cache:'reload'}).catch(()=>{})))).then(()=>location.reload(),()=>{if(why==='manual')location.reload()})};
 try{const mv=document.querySelector('meta[name=vip-ver]'),cv=getComputedStyle(document.documentElement).getPropertyValue('--vip-ver').replace(/["'\s]/g,'');if((!mv||mv.content!==VER||cv!==VER)&&window.__vipHeal)window.__vipHeal('ver')}catch{}
@@ -208,14 +208,14 @@ const isHtml=r=>{try{return/text\/html/i.test(r.headers.get('content-type')||'')
 let tokP=null,tokFail=0;const tokSoft=()=>{if(!AU.rt)return Promise.resolve('');if(AU.t&&Date.now()<AU.exp-6e4)return Promise.resolve(AU.t);if(Date.now()-tokFail<3e4)return Promise.resolve('');if(!tokP)tokP=tok(5000).catch(()=>{tokFail=Date.now();return ''}).finally(()=>{tokP=null});return tokP};
 async function api(m,p,b){if(!DB)throw new Error('nodb');if(!DEMO&&!AU.rt){const e=new Error('locked');e.locked=1;e.status=0;throw e}const t=await tokSoft();if(!t&&!DEMO){const e=new Error('notoken');e.status=0;throw e}let r;try{r=await fetchFast(`${DB}/${p}.json${t?'?auth='+t:''}`,{method:m,headers:b!==undefined?{'Content-Type':'application/json'}:undefined,body:b!==undefined?JSON.stringify(b):undefined})}catch(er){netBad();throw er}if(!r.ok){if(r.status===404)dbBad();const e=new Error('http');e.status=r.status;throw e}if(isHtml(r)){dbBad();const e=new Error('http');e.status=0;throw e}okMark();return r}
 let fl=0,retryAt=0,failures=0;
-async function flush(){if(fl||DEMO||!AU.rt||!L.out.length||Date.now()<retryAt)return;fl=1;let denied=0;
+async function flush(){if(fl||DEMO||!AU.rt||!L.out.length||Date.now()<retryAt)return;fl=1;let denied=0,dnP=0;
 try{do{while(L.out.length){const o=L.out[0];try{await api(o.m,o.p,o.b)}catch(e){if([400,404,405,409,410,412,413,414,422].includes(e.status)){ST.err=ST.lastErr=`HTTP ${e.status} · ${o.m} ${o.p}`;L.out.shift();saveL();snd.warn();toast('Не сохранено (код '+e.status+'). Проверьте соединение и правила Firebase');setSt();continue}
-if([401,403].includes(e.status)){L.out.shift();ST.lastErr=`HTTP ${e.status} · ${o.m} ${o.p}`;if(/^receipts\//.test(o.p)){ST.err=ST.lastErr;toast('Приёмка не сохранена: опубликуйте новые правила Firebase (файл firebase-rules.json)')}else{L.hold=L.hold||[];L.hold.push(o);if(L.hold.length>60)L.hold.shift();denied++}saveL();setSt();sessCheck();continue}throw e}ST.err='';failures=0;retryAt=0;if(o.p.indexOf('orders/')===0&&o.b&&o.b.copied===true)wkPoke();L.out.shift();saveL()}await bumpMeta()}while(L.out.length);
-if(denied){snd.warn();toast('Часть изменений требует входа руководителя — они сохранены и отправятся после входа')}}catch{failures++;retryAt=Date.now()+Math.min(8000,1000*Math.pow(2,Math.min(failures-1,3)))}fl=0;setSt();if(PSK&&!L.out.length){PSK=0;setTimeout(()=>{onMeta().catch(()=>{})},60)}}
+if([401,403].includes(e.status)){L.out.shift();ST.lastErr=`HTTP ${e.status} · ${o.m} ${o.p}`;if(/^receipts\//.test(o.p)){ST.err=ST.lastErr;toast('Приёмка не сохранена: опубликуйте новые правила Firebase (файл firebase-rules.json)')}else{L.hold=L.hold||[];L.hold.push(o);if(L.hold.length>60)L.hold.shift();denied++;if(/^prep(Meta)?\//.test(o.p))dnP++}saveL();setSt();sessCheck();continue}throw e}ST.err='';failures=0;retryAt=0;if(o.p.indexOf('orders/')===0&&o.b&&o.b.copied===true)wkPoke();L.out.shift();saveL()}await bumpMeta()}while(L.out.length);
+if(dnP&&!isAdmin()){ST.err=ST.lastErr;snd.warn();toast('⛔ Сервер НЕ принял вашу отметку в заготовках ('+ST.lastErr+'). Другие её не увидят. Скажите шефу — «● статус» → «Выгрузить диагностику»')}else if(denied){snd.warn();toast('Часть изменений требует входа руководителя — они сохранены и отправятся после входа')}}catch{failures++;retryAt=Date.now()+Math.min(8000,1000*Math.pow(2,Math.min(failures-1,3)))}fl=0;setSt();if(PSK&&!L.out.length){PSK=0;setTimeout(()=>{onMeta().catch(()=>{})},60)}}
 function mut(m,p,v){if(isObs())return OBS_DIV.test(p)&&!OBS_FREE.test(p)?propose(m,p,v):0;let u=null;try{u=ujBefore(m,p,v)}catch(e){}try{trashCap(m,p,v)}catch(e){}const r=mut0(m,p,v);try{if(u)ujAfter(u)}catch(e){}return r}
 var MBATCH=0;// 9.9.14: пачка записей — один saveL/flush на всю пачку
 function mut0(m,p,v){put('/'+p,m==='DELETE'?null:v,m==='PATCH');dirty(p.split('/')[0]);if(DEMO){LS.set('vip3-cache',DATA);return}L.out.push({m,p,b:v,at:Date.now()});if(!metaBroken&&p.indexOf('trash/')!==0){const k=mkey(p);if(L.mt.indexOf(k)<0)L.mt.push(k)}if(MBATCH)return;saveL();setSt();flush()}
-const ES={};
+const ES={};const DX={f:null,t:''};
 function listen(key,prefix,q){if(DEMO||!DB||!window.EventSource||!AU.rt)return;const route=prefix+'|'+(q||'');if(ES[key]&&ES[key].__route===route&&ES[key].readyState!==2)return;if(ES[key])ES[key].close();
 const ph={__route:route,readyState:0,close(){this.__x=1;this.readyState=2}};ES[key]=ph;ST.open[key]=false;
 tokSoft().then(t=>{if(ES[key]!==ph||ph.__x)return;if(!t){setTimeout(()=>{if(ES[key]===ph){delete ES[key];listen(key,prefix,q)}},4000);return}
@@ -562,20 +562,21 @@ const planItems=()=>Object.entries((DATA.plan||{}).items||{}).map(([id,v])=>({id
 // ---------- перенос остатков: независимо от вкладки и отрисовки, всегда по свежим данным ----------
 const savePd=()=>LS.set('vip3-prep-date',{d:pd,t:dAdd(0)});
 let carryBusy=0,carryAt=0;const carryOK={};
-const carryPrep=async()=>{if(isObs())return;const today=dAdd(0),prev=dAdd(-1,today);if(carryOK[today])return;
-let src,dst,meta,pmeta;
+const carryPrep=async()=>{if(isObs())return;const today=dAdd(0),prev=dAdd(-1,today);if(carryOK[today])return;await carryDo(prev,today,0)};
+// 9.9.28: man=1 — ручной перенос («↩ Остатки»): с любого из прошлых дней на выбранный день, без отметки «уже переносили»
+const carryDo=async(prev,today,man)=>{let src,dst,meta,pmeta;
 if(DEMO){src=(DATA.prep||{})[prev];dst=(DATA.prep||{})[today];meta=(DATA.prepMeta||{})[today];pmeta=(DATA.prepMeta||{})[prev]}
 else{if(!DB)return;[src,dst,meta,pmeta]=await Promise.all([jget('prep/'+prev),jget('prep/'+today),jget('prepMeta/'+today),jget('prepMeta/'+prev)])}
-if(dAdd(0)!==today)return;
+if(!man&&dAdd(0)!==today)return 0;
 src=src||{};dst=Object.assign({},dst||{},(DATA.prep||{})[today]||{});meta=meta||{};pmeta=pmeta||{};
-if(meta.cf||Object.values(dst).some(t=>t&&t.carryFrom===prev)){carryOK[today]=1;if(!meta.cf)mut('PUT',`prepMeta/${today}/cf`,prev);return}
+if(!man&&(meta.cf||Object.values(dst).some(t=>t&&t.carryFrom===prev))){carryOK[today]=1;if(!meta.cf)mut('PUT',`prepMeta/${today}/cf`,prev);return 0}
 const tgt=o=>o==='0'?'c'+prev.replace(/-/g,''):o,kf=(t,bq)=>nt(t&&t.t)+'|'+(t&&t.g==='banq'?bq:'')+(t&&t.tk?'|'+t.tk+'|'+(t.tks||''):''),names=new Set(Object.values(dst).map(t=>kf(t,bqOf(t))));
 const es=Object.entries(src).filter(([id,t])=>t&&t.t&&!t.done&&!t.sd&&!dst[id]).sort((a,b)=>(a[1].c||0)-(b[1].c||0)).filter(([id,t])=>{const k=kf(t,tgt(bqOf(t)));if(names.has(k))return false;names.add(k);return true});
 if(es.length){const need=new Set(es.filter(e=>e[1].g==='banq').map(e=>bqOf(e[1])));
 if(need.size){const pl=bqCalc(pmeta,src),have=meta.b||{};need.forEach(o=>{const id=tgt(o);if(have[id])return;const b=pl.find(x=>x.id===o),v={o:b&&b.o||Date.now(),cf:prev};['title','guests','time','place','note'].forEach(k=>{if(b&&b[k])v[k]=b[k]});mut('PUT',`prepMeta/${today}/b/${id}`,v)})}
 es.forEach(([id,t],i)=>mut('PUT',`prep/${today}/${id}`,{t:t.t,...cqf(t,prev),g:t.g||'main',k:t.k||'other',...(t.ks?{ks:t.ks}:{}),...(t.lid?{lid:t.lid}:{}),...(t.tk?ttCarry(t):{}),...(t.g==='banq'?{bq:tgt(bqOf(t)),...(okTm(t.sv)?{sv:t.sv}:{})}:{}),carryFrom:prev,c:Date.now()+i}))}
-mut('PUT',`prepMeta/${today}/cf`,prev);carryOK[today]=1;
-if(es.length)toast(`↩ Перенесено с ${day(prev)}: ${es.length}`)};
+if(!man){mut('PUT',`prepMeta/${today}/cf`,prev);carryOK[today]=1}
+if(es.length&&!man)toast(`↩ Перенесено с ${day(prev)}: ${es.length}`);return es.length};
 const carryWo=async()=>{if(isObs())return;const today=dAdd(0),prev=dAdd(-1,today);let src,dst;
 if(DEMO){src=(DATA.writeoffs||{})[prev];dst=(DATA.writeoffs||{})[today]}else{if(!DB)return;[src,dst]=await Promise.all([jget('writeoffs/'+prev),jget('writeoffs/'+today)])}
 if(dAdd(0)!==today)return;src=src||{};dst=Object.assign({},dst||{},(DATA.writeoffs||{})[today]||{});let n=0;
@@ -1364,6 +1365,29 @@ const dtk=await tokSoft().catch(()=>''),dau=dtk?'?auth='+encodeURIComponent(dtk)
 const u=`${DB}/prep/_ping/${DEV}.json${dau}`;try{const r=await fetchFast(u,{method:'PUT',body:JSON.stringify({t:Date.now()})},5000);log('Запись: HTTP '+r.status);const g=await fetchFast(u,{},5000);log('Проверка записи: HTTP '+g.status);await fetchFast(u,{method:'DELETE'},5000)}catch(e){log('Запись: нет связи')}
 log('Живая связь: '+(ST.open.meta&&!metaBroken?'мгновенная ✓':metaBroken?'опрос (правила)':'опрос'));log('Если оба кода 200 — всё работает.')},
 dre(){snd.tap();Object.keys(ES).forEach(k=>ES[k].close());for(const k in MV)delete MV[k];metaBroken=0;ST.err='';setSt();detect(true).then(()=>{streams();flush();setSt();setTimeout(rDiag,2000)})},
+async pcarry(){if(isObs())return need();snd.tap();let n=0;const to=pd;try{for(let k=1;k<=3;k++)n+=(await carryDo(dAdd(-k,to),to,1))||0}catch(e){toast('Не удалось: нет связи с базой');return}
+ if(n){toast('↩ Перенесено невыполненных заготовок: '+n);try{rPrep();rBq()}catch(e){}}else toast('↩ Нечего переносить: за 3 предыдущих дня всё сделано или уже здесь')},
+async dexp(){snd.tap();const lg=s=>{$('#dlog').textContent=s};lg('Собираю данные… (до 20 с)');
+ const safe=async p=>{try{return await Promise.race([jget(p),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),15000))])}catch(e){return{__err:String(e&&e.message||e)}}};
+ const days=[];for(let k=-3;k<=21;k++)days.push(dAdd(k));
+ const [prep,pmeta,info,map,meta,cfg]=await Promise.all([Promise.all(days.map(d=>safe('prep/'+d))),Promise.all(days.map(d=>safe('prepMeta/'+d))),safe('notify/pre/info'),safe('notify/pre/map'),safe('meta'),safe('plan/cfg')]);
+ const o={app:'vip-restobar',ver:VER,at:new Date().toISOString(),ua:navigator.userAgent,online:navigator.onLine,db:DB,admin:isAdmin(),demo:!!DEMO,tab,pd,today:dAdd(0),bdayH:BDAY_H,preW:PREW||'',
+  sync:{open:{...ST.open},okAt:ST.okAt,lastErr:ST.lastErr,err:ST.err,metaBroken,failures,retryAt,PSK,es:Object.keys(ES).map(k=>k+':'+(ES[k]&&ES[k].readyState)),mv:{...MV},
+   out:(L.out||[]).slice(0,80).map(x=>({m:x.m,p:x.p,at:x.at,b:JSON.stringify(x.b===undefined?null:x.b).slice(0,160)})),hold:(L.hold||[]).slice(0,80).map(x=>({m:x.m,p:x.p,at:x.at,b:JSON.stringify(x.b===undefined?null:x.b).slice(0,160)}))},
+  preLink:PLI,preFit:PF.last||'',ttkDishes:Object.keys((DATA.ttk&&DATA.ttk.d)||{}).length,serverMeta:meta,planCfg:cfg,workerInfo:info,workerMap:map,
+  days:days.map((d,i)=>({d,prep:prep[i],prepMeta:pmeta[i]})).filter(x=>x.prep||x.prepMeta)};
+ const txt=JSON.stringify(o);DX.f=new File([txt],`vip-diag-${dAdd(0)}.json`,{type:'application/json'});DX.t=txt;const b=$('#dsendb');if(b)b.hidden=false;
+ lg('Готово: '+Math.round(txt.length/1024)+' КБ. Нажмите «📎 Отправить файл» и отправьте его Клоду в чат.')},
+dsend(){if(!DX.f){toast('Сначала «Выгрузить диагностику»');return}snd.tap();
+ const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(DX.f);a.download=DX.f.name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000);toast('📎 Файл сохранён в «Загрузки»')};
+ try{if(navigator.canShare&&navigator.canShare({files:[DX.f]})){navigator.share({files:[DX.f],title:'Диагностика ВИАЙПИ'}).catch(e=>{if(!e||e.name!=='AbortError')dl()});return}}catch(e){}
+ dl()},
+async dfix(){if(!isAdmin())return need();if(!await ask('Пересобрать заготовки из заказов?','<p>Все блюда предзаказов на ближайшие дни, которых нет в заготовках, будут добавлены (даже если их раньше убрали вручную), числа сверены с заказами, компоненты ТТК достроены. Отметки поваров не затрагиваются.</p>','Да, пересобрать','Нет'))return;
+ $('#dd').close();ACT.tab('prep');toast('🔧 Пересобираю…');const t0=Date.now();while(Date.now()-t0<12000&&!(tab==='prep'&&bqRangeOk&&dataFresh()&&!rangePend()))await new Promise(r=>setTimeout(r,300));
+ if(!(bqRangeOk&&dataFresh())){toast('Данные ещё не загрузились — повторите через минуту');return}
+ const o=preMiss(1);let n=0;MBATCH=1;try{o.grp.forEach(g=>{n+=preAdd(g[1],1,g[0])});
+  const pm=DATA.prepMeta||{},today=dAdd(0),end=dAdd(BQ_SPAN,today);for(const day of Object.keys(pm)){if(!RXD.test(day)||day<today||day>end)continue;const px=(pm[day]&&pm[day].px)||{};Object.keys(px).forEach(k=>mut0('DELETE',`prepMeta/${day}/px/${k}`))}}finally{MBATCH=0}saveL();setSt();flush();
+ PF.sig='';PA.sig='';ttSoon();try{rPrep();rBq()}catch(e){}toast('🔧 Готово: добавлено блюд — '+n+'. Числа и ТТК достраиваются…')},
 async dclr(){if(!await ask('Сбросить кэш?','<p>Очистятся временные данные этого телефона и приложение перезагрузится. Данные в облаке не затрагиваются.</p>','Да, сбросить','Нет'))return;try{LS.set('vip3-cache',{});LS.set('vip3-db','');LS.set('vip3-dbv',null)}catch{}if(window.__vipHeal)window.__vipHeal('manual');else location.reload()},
 // добавление заготовок (простой режим)
 
@@ -1576,7 +1600,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date
 document.addEventListener('focusin',e=>{const t=e.target;if(!t||!/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)||/^(checkbox|radio|range|file|button|submit|reset|color|image)$/.test(t.type))return;try{if(parseFloat(getComputedStyle(t).fontSize)<16)t.style.fontSize='16px'}catch{}},true);
 addEventListener('pageshow',e=>{if(e.persisted)wake()});addEventListener('focus',()=>{if(!dayCheck())carryAll()});document.addEventListener('resume',wake);
 setInterval(dayCheck,15000);armDay();setInterval(()=>{if(tab==='order')refreshRoster()},60000);addEventListener('offline',()=>setSt());
-setInterval(()=>{if(!DEMO&&!document.hidden&&Date.now()-lastDet>60000&&(!DB||!DBV||Date.now()-(ST.okAt||0)>45000))detect(true).then(ok=>{if(ok){streams();refreshRoster()}setSt()});if(isAdmin()&&L.hold&&L.hold.length&&!L.out.length){L.out.push(...L.hold.splice(0));saveL()}flush();if(!document.hidden&&Object.keys(ES).some(k=>ST.open[k]&&Date.now()-(ST.seen[k]||0)>90000))restartStreams()},30000);
+setInterval(()=>{if(!DEMO&&!document.hidden&&Date.now()-lastDet>60000&&(!DB||!DBV||Date.now()-(ST.okAt||0)>45000))detect(true).then(ok=>{if(ok){streams();refreshRoster()}setSt()});if(isAdmin()&&L.hold&&L.hold.length&&!L.out.length){L.out.push(...L.hold.splice(0));saveL()}else if(!isAdmin()&&L.hold&&L.hold.length&&!L.out.length){const nw=Date.now(),rt=L.hold.filter(o=>/^prep(Meta)?\//.test(o.p)&&o.at&&nw-o.at<6e5);if(rt.length){L.hold=L.hold.filter(o=>rt.indexOf(o)<0);L.out.push(...rt);saveL()}}flush();if(!document.hidden&&Object.keys(ES).some(k=>ST.open[k]&&Date.now()-(ST.seen[k]||0)>90000))restartStreams()},30000);
 setInterval(()=>{if(document.hidden)return;tickN++;const sse=ST.open.meta&&!metaBroken,hasMeta=Object.keys(DATA.meta||{}).length>0;if(sse&&hasMeta&&tickN%12){if(tickN%3===0)sseCheck();return}pollMeta(sse?tickN%12===0:(metaBroken||!hasMeta||tickN%8===0),true)},2500);
 // ---- 9.7.2: все объявления ниже стоят ДО первой отрисовки (rAll), иначе const ещё «не создан» (TDZ) ----
 let SNDK=0,PWSC=0,EPT=0,PREW=LS.get('vip3-pw',''),PRK=0;const PRA={};
@@ -2290,9 +2314,23 @@ nm=nm.replace(/\s+/g,' ').slice(0,80);if(!nm)continue;const base=fnv36(nm.toLowe
 if(o){o.n+=qty>0?qty:0;if(nt&&o.nt.indexOf(nt)<0)o.nt=(o.nt?o.nt+'; ':'')+nt;continue}m.set(key,{key,t:nm,n:qty>0?qty:0,u,sv,nt,raw:qty>0?'':rq})}
 return[...m.values()].map(d=>({key:d.key,t:d.t,sv:d.sv,nt:d.nt.slice(0,120),q:d.n>0?(Math.round(d.n*100)/100)+' '+d.u:d.raw}))}
 // 9.9.1: блюда предзаказа попадают в «Заготовки» банкета сами (без кнопки). Блюдо, удалённое шефом, помечается в prepMeta/<день>/px и больше не возвращается.
-function preAdd(b,force){const have=(DATA.prep||{})[pd]||{},px=((DATA.prepMeta||{})[pd]||{}).px||{},pid=String(b.id).replace(/^pre_/,'');let n=0;
-preDishes(b).forEach((d,i)=>{if(have[d.key])return;if(!force&&(px[d.key]||PRA[pd+d.key]))return;PRA[pd+d.key]=1;const v=d.sv||b.time||'';
-mut('PUT',`prep/${pd}/${d.key}`,{t:d.t,q:d.q,oq:d.q,g:'banq',bq:b.id,k:'other',ks:'auto',c:Date.now()+i,src:'pre',pid,...(d.nt?{pn:d.nt}:{}),...(v?{sv:v,svs:v}:{})});if(px[d.key])mut('DELETE',`prepMeta/${pd}/px/${d.key}`);n++});return n}
+function preAdd(b,force,dy){dy=dy||pd;const have=(DATA.prep||{})[dy]||{},px=((DATA.prepMeta||{})[dy]||{}).px||{},pid=String(b.id).replace(/^pre_/,'');let n=0;
+// 9.9.28: PRA — «уже отправлял» живёт 20 с (раньше — навсегда: блюдо убрали из заказа и вернули — в заготовки уже не возвращалось до перезагрузки)
+preDishes(b).forEach((d,i)=>{if(have[d.key])return;if(!force&&(px[d.key]||Date.now()-(PRA[dy+d.key]||0)<20000))return;PRA[dy+d.key]=Date.now();const v=d.sv||b.time||'';
+mut(force?'PUT':'PATCH',`prep/${dy}/${d.key}`,{t:d.t,q:d.q,oq:d.q,g:'banq',bq:b.id,k:'other',ks:'auto',c:Date.now()+i,src:'pre',pid,...(d.nt?{pn:d.nt}:{}),...(v?{sv:v,svs:v}:{})});if(px[d.key])mut('DELETE',`prepMeta/${dy}/px/${d.key}`);n++});return n}
+// 9.9.28: новые блюда заказов попадают в заготовки на ВСЕХ ближайших днях (раньше — только когда шеф открывал карточку именно этого банкета)
+const PA={sig:'',at:0};
+function preMiss(inclPx){const today=dAdd(0),end=dAdd(BQ_SPAN,today),pm=DATA.prepMeta||{},pr=DATA.prep||{},grp=[];let k=0;
+for(const day of Object.keys(pm)){if(!RXD.test(day)||day<today||day>end)continue;const px=(pm[day]&&pm[day].px)||{},have=pr[day]&&typeof pr[day]==='object'?pr[day]:{};
+ for(const b of bqList(day)){if(b.src!=='pre'||!b.pi)continue;const m=preDishes(b).filter(d=>!have[d.key]&&(inclPx||!px[d.key]));if(m.length){grp.push([day,b,m.map(d=>d.key)]);k+=m.length}}}
+return{grp,k}}
+function preAddAll(){if(isObs()||DEMO||!DB||tab!=='prep'||!bqRangeOk||rangePend()||TT.busy||MS.k||!dataFresh()){PA.sig='';return}
+const o=preMiss();if(!o.k){PA.sig='';return}
+const sig=JSON.stringify(o.grp.map(g=>[g[0],g[1].id,g[2]])),now=Date.now();
+if(PA.sig!==sig){PA.sig=sig;PA.at=now;setTimeout(ttSoon,2500);return}
+if(now-PA.at<2000){setTimeout(ttSoon,2300-(now-PA.at));return}
+PA.sig='';let n=0;MBATCH=1;try{o.grp.forEach(g=>{n+=preAdd(g[1],0,g[0])})}finally{MBATCH=0}saveL();setSt();flush();
+if(n){toast('🔗 Новых блюд из заказов в заготовках: '+n);try{rPrep();rBq()}catch(e){}}}
 function autoPre(){if(isObs()||DEMO||!DB||tab!=='prep'||rangePend())return;
 if(!String(MV.prep||'').startsWith('prep/'+pd+'|')||!String(MV.prepMeta||'').startsWith('prepMeta/'+pd+'|'))return;
 let n=0;bqList(pd).forEach(b=>{if(b.src==='pre'&&b.pi)n+=preAdd(b,0)});if(n){try{rPrep()}catch(e){}}}
@@ -2609,7 +2647,7 @@ MBATCH=1;try{o.upd.forEach(([p,v])=>mut0('PATCH',p,v));o.del.forEach(p=>mut0('DE
 if(o.tc&&ops.length){UJ.st.push({id:uid(),gt:'pf'+now,t:now,k:'cloud',ops,lab:'Блюдо убрано из заказа · заготовок: '+o.del.length+' (с отметками: '+o.tc+')'});ujNotify()}
 const nq=o.upd.filter(x=>'q' in x[1]).length;PF.last=tm(Date.now())+' · порций обновлено '+nq+', блюд убрано '+o.del.length;if(o.del.length||nq)toast('🔗 Заказ изменён: '+(nq?'порций обновлено — '+nq:'')+(nq&&o.del.length?', ':'')+(o.del.length?'блюд убрано — '+o.del.length+(o.tc?' (с отметками: '+o.tc+')':''):''));
 try{rPrep();rBq()}catch(e){}}finally{TT.busy=0}}
-function ttSoon(){clearTimeout(TTT);TTT=setTimeout(()=>{try{ttSeedAuto()}catch(e){console.error('ttSeed',e)}try{preFit()}catch(e){console.error('preFit',e)}try{ttRelink()}catch(e){console.error('ttRelink',e)}try{ttAdopt()}catch(e){console.error('ttAdopt',e)}try{ttClean()}catch(e){console.error('ttClean',e)}try{autoTtk()}catch(e){console.error('autoTtk',e)}},500)}
+function ttSoon(){clearTimeout(TTT);TTT=setTimeout(()=>{try{ttSeedAuto()}catch(e){console.error('ttSeed',e)}try{preAddAll()}catch(e){console.error('preAddAll',e)}try{preFit()}catch(e){console.error('preFit',e)}try{ttRelink()}catch(e){console.error('ttRelink',e)}try{ttAdopt()}catch(e){console.error('ttAdopt',e)}try{ttClean()}catch(e){console.error('ttClean',e)}try{autoTtk()}catch(e){console.error('autoTtk',e)}},500)}
 function autoTtk(){if(isObs()||DEMO||!DB||tab!=='prep'||rangePend()||!bqRangeOk||TT.busy||!dataFresh())return;
 if(!String(MV.ttk||'').startsWith('ttk|')||!(DATA.ttk&&DATA.ttk.d))return;if(!ttAuto())return;
 TT.busy=1;try{const r=ttRun({raw:1,skip:ttAdoptPlan().cand});if(r.made||r.upd||r.mv){try{rPrep();rBq()}catch(e){}}}finally{TT.busy=0}}
@@ -2731,7 +2769,7 @@ const nby=new Map(ttList().map(d=>[d.id,d.nt])),ob=isObs();const tools=`<div cla
 const fz=x=>x.rows.length>0&&x.rows.every(z=>z.done),bsA=bs.filter(x=>!fz(x)),bsF=bs.filter(fz);
 const goneOf=z=>bqRangeOk&&z.tkd&&z.tkd>=today&&!(((DATA.prep||{})[z.tkd]||{})[z.tks]);
 const bcl=new Map(bq.map(y=>[y.k,y])),dot=z=>{const y=bq.length>1?bcl.get(ttXk(z)):null;return y?`<i class="bqd" style="--bc:${y.col}"></i>`:''};
-const bmsOf=rows=>{const m=new Map();rows.forEach(z=>{const b=String(z.tkb==null?'':z.tkb),mk0=ttXk(z);let y=m.get(mk0);if(!y){y={b,z,n:0,s:new Set(),gone:0};m.set(mk0,y)}const sk=String(z.tks||z.id);if(!y.s.has(sk)){y.s.add(sk);y.n+=Number(z.tkc)||0}if(goneOf(z))y.gone=1});return[...m.values()]};
+const bmsOf=rows=>{const m=new Map();rows.forEach(z=>{const b=String(z.tkb==null?'':z.tkb),mk0=ttXk(z);let y=m.get(mk0);if(!y){y={b,z,n:0,s:new Set(),gone:0};m.set(mk0,y)}const sk=String(z.tks||z.id);if(!y.s.has(sk)){y.s.add(sk);y.n+=Number(z.tkc)||0}if(goneOf(z))y.gone=1});return[...m.values()].sort((a,b)=>String(a.z.tkd||'').localeCompare(String(b.z.tkd||'')))};// 9.9.28: ближайший банкет — первым, независимо от порядка загрузки дней
 const lbl=z=>`<div class="ttk-for">${dot(z)||'👤 '}${esc(ttBqL(z)||'банкет')}${z.tkc>0?' · × '+esc(fmtQ(z.tkc)):''}</div>`;
 const boxH=x=>{const rows=x.rows.sort((a,b)=>(a.c||0)-(b.c||0)||String(a.tkb).localeCompare(String(b.tkb))||String(a.tks).localeCompare(String(b.tks))),dn=rows.filter(z=>z.done).length,t=x.t,bl=bmsOf(rows),mb=bl.length>1;
 // строки-компоненты, которые есть в нескольких банкетах (разные исходные блюда), собираются в одну строку с общим количеством
