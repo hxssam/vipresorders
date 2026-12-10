@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="vip-ver" content="10.0.0">
+<meta name="vip-ver" content="11.0.0">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex,noai,noimageai">
 <meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="author" content="Башанди Хоссам">
@@ -35,6 +35,7 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="amb" aria-hidden="true"></div>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
 <main class="gcard">
 <picture class="glogo"><source srcset="logo-gold.png" media="all"><img src="logo-bronze.png" width="52" height="68" alt="ВИАЙПИ" decoding="async"></picture>
@@ -54,6 +55,7 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 </div>
 <div class="w">
 <div class="top" id="hdr"><picture class="logo"><source srcset="logo-gold.png" media="all"><img src="logo-bronze.png" width="34" height="44" alt="ВИАЙПИ" decoding="async"></picture><h1 id="pgh"><span class="h1a" id="pgs">ВИАЙПИ</span><b id="pgt">Заказ</b></h1><button class="g ib" id="saved" data-a="diag" aria-label="Связь">…</button><button class="g ib unfab" id="unfab" data-a="undo" aria-label="Отменить последнее действие" title="Отменить последнее" hidden><span aria-hidden="true"><svg class="hi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><i id="unn" hidden></i></button><button class="g ib nbb" id="nbtn" data-a="notif" aria-label="Уведомления" hidden><span class="nbi" aria-hidden="true"><svg class="hi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><i id="nbadge" hidden></i></button><button class="g ib hmb" id="hmbtn" data-a="hmore" aria-label="Меню" title="Меню" aria-haspopup="menu" aria-expanded="false" aria-controls="hmenu"><span class="av" id="hmav" aria-hidden="true">В</span></button><div class="hmenu" id="hmenu" role="menu" hidden><div class="hmh" id="hmwho" aria-hidden="true"><span class="av lg" id="hmav2">В</span><span class="hmt"><b id="hmn">ВИАЙПИ</b><small id="hmr">Кухня</small></span></div><button class="g hmi apb" data-a="admin" data-lb="Админ-панель" role="menuitem" aria-label="Админ-панель"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><i id="apbadge" hidden></i></button><button class="g hmi rfb" id="rfbtn" data-a="refresh" data-lb="Обновить" role="menuitem" aria-label="Обновить"><span class="rfi" aria-hidden="true"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span></button><button class="g hmi" id="thbtn" data-a="theme" data-lb="Тема оформления" role="menuitem" aria-label="Тема оформления" data-mode="d"><svg class="mi i-d" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="mi i-l" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button class="g hmi ghb" id="ghbtn" data-a="ghost" data-lb="Невидимка" role="menuitem" aria-label="Режим невидимки" aria-pressed="false" hidden><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/></svg></button><button class="g hmi" id="actbtn" data-a="actopen" data-lb="Лента действий" role="menuitem" aria-label="Лента действий: кто что делает (live)"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></button><button class="g hmi" data-a="hist" data-lb="История заказов" role="menuitem" aria-label="История заказов"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></button></div></div>
+<section class="pghero" id="hero" aria-label="Раздел"><span class="hk" id="hk">ВИАЙПИ</span><h2 class="hti" id="hti">Заказ</h2><p class="hsb" id="hsb"></p></section>
 <button id="obsbar" class="obsbar" data-a="obs" hidden></button>
 <button id="apbar" class="obsbar apbar" data-a="admin" hidden></button>
 
@@ -201,9 +203,11 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 
 <dialog id="dh"><h2>История заказов</h2><input id="hq" type="search" placeholder="Повар, дата или товар…"><div id="hbk"></div><div id="hl" style="margin-top:10px;max-height:60dvh;overflow:auto"></div><div class="acts"><button class="g" data-a="close">Закрыть</button></div></dialog>
 
-<dialog id="dt"><h2>Админ-панель</h2>
-<div class="adg"><span aria-hidden="true">👥</span>Люди и доступ</div>
-<details class="adm" id="adT" open><summary><span class="ai" aria-hidden="true">👥</span><b>Команда</b><small id="adsT"></small></summary><div class="adb">
+<dialog id="dt" class="adx"><header class="adh"><span class="hk">Управление</span><h2>Админ-панель</h2><p class="hsb">Команда, доступы, кухня и данные — всё в одном месте</p></header>
+<div class="adstat" id="adstat" aria-live="polite"></div>
+<div class="adtop"><label class="adq"><span aria-hidden="true">🔍</span><input id="adq" type="search" placeholder="Найти настройку…" autocomplete="off" enterkeyhint="search" aria-label="Поиск по админ-панели"></label><nav class="adnav" aria-label="Разделы панели"><button type="button" data-a="adgo" data-id="adg1">👥 Люди</button><button type="button" data-a="adgo" data-id="adg2">🍳 Кухня</button><button type="button" data-a="adgo" data-id="adg3">📲 Связь</button><button type="button" data-a="adgo" data-id="adg4">💾 Данные</button></nav></div>
+<section class="adgrp" id="adg1"><div class="adg"><span aria-hidden="true">👥</span>Люди и доступ</div>
+<div class="adlist"><details class="adm" id="adT" open><summary><span class="ai" aria-hidden="true">👥</span><b>Команда</b><small id="adsT"></small></summary><div class="adb">
 <div id="tl"></div>
 <div class="row2"><input id="tn" placeholder="Имя" maxlength="40"><input id="tr" placeholder="Должность" maxlength="40"></div>
 <div class="acts"><button class="p" data-a="addcook">Добавить в команду</button></div></div></details>
@@ -220,8 +224,9 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <details class="adm" id="adW"><summary><span class="ai" aria-hidden="true">🔐</span><b>Пароль руководителя</b></summary><div class="adb">
 <input id="npw" type="password" placeholder="Новый пароль (от 6 символов)" autocomplete="new-password">
 <div class="acts"><button data-a="setpw">Сменить пароль</button></div></div></details>
-<div class="adg"><span aria-hidden="true">🍳</span>Кухня и работа</div>
-<details class="adm" id="adP"><summary><span class="ai" aria-hidden="true">✅</span><b>Заготовки и банкеты</b><small id="adsB"></small></summary><div class="adb">
+</div></section>
+<section class="adgrp" id="adg2"><div class="adg"><span aria-hidden="true">🍳</span>Кухня и работа</div>
+<div class="adlist"><details class="adm" id="adP"><summary><span class="ai" aria-hidden="true">✅</span><b>Заготовки и банкеты</b><small id="adsB"></small></summary><div class="adb">
 <div class="acts" style="margin-top:0"><button data-a="catmgr">🏷️ Категории заготовок</button><button data-a="ttkmgr">📖 ТТК блюд</button></div>
 <div class="lbl f">Банкеты — уведомления и заготовки</div>
 <div class="small" style="margin:0 0 8px">За сколько дней до банкета показывать его в списке заготовок и в уведомлении сверху. Например, «за 2 дня»: в четверг видны банкеты пятницы и субботы.</div>
@@ -236,13 +241,15 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <div class="lbl f">Часы работы кухни</div>
 <div class="small" style="margin:0 0 8px">Показываются в блоке «Завтра». Закрытие ночью (например, 02:00 или 05:00) относится к тому же рабочему дню.</div>
 <div class="hrs"><div class="hr1"><b>Вс–Чт</b><input id="hwo" data-tm data-hr="hw" inputmode="numeric" maxlength="5" placeholder="12:00" aria-label="Открытие, воскресенье–четверг"><span>—</span><input id="hwc" data-tm data-hr="hw" inputmode="numeric" maxlength="5" placeholder="02:00" aria-label="Закрытие, воскресенье–четверг"></div><div class="hr1"><b>Пт, Сб</b><input id="hfo" data-tm data-hr="hf" inputmode="numeric" maxlength="5" placeholder="12:00" aria-label="Открытие, пятница и суббота"><span>—</span><input id="hfc" data-tm data-hr="hf" inputmode="numeric" maxlength="5" placeholder="05:00" aria-label="Закрытие, пятница и суббота"></div></div></div></details>
-<div class="adg"><span aria-hidden="true">📲</span>Связь и устройства</div>
-<details class="adm" id="adN"><summary><span class="ai" aria-hidden="true">🔔</span><b>Уведомления</b><small id="adsN"></small></summary><div class="adb">
+</div></section>
+<section class="adgrp" id="adg3"><div class="adg"><span aria-hidden="true">📲</span>Связь и устройства</div>
+<div class="adlist"><details class="adm" id="adN"><summary><span class="ai" aria-hidden="true">🔔</span><b>Уведомления</b><small id="adsN"></small></summary><div class="adb">
 <div id="ntbox"></div></div></details>
 <details class="adm" id="adG"><summary><span class="ai" aria-hidden="true">📱</span><b>Телефоны и устройства</b><small id="adsG"></small></summary><div class="adb">
 <div id="phbox"></div></div></details>
-<div class="adg"><span aria-hidden="true">💾</span>Данные и безопасность</div>
-<details class="adm" id="adR"><summary><span class="ai" aria-hidden="true">♻️</span><b>Корзина и восстановление</b><small id="adsR"></small></summary><div class="adb">
+</div></section>
+<section class="adgrp" id="adg4"><div class="adg"><span aria-hidden="true">💾</span>Данные и безопасность</div>
+<div class="adlist"><details class="adm" id="adR"><summary><span class="ai" aria-hidden="true">♻️</span><b>Корзина и восстановление</b><small id="adsR"></small></summary><div class="adb">
 <div class="small">Всё, что удаляют в приложении, лежит здесь 60 дней: заказы, заготовки, банкеты, списания. Нажмите «Вернуть», и запись появится на прежнем месте.</div>
 <div id="trbk"></div><div id="trl"></div>
 <div class="acts"><button class="g" data-a="trload">↻ Обновить</button></div>
@@ -260,7 +267,8 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <div class="lbl f">Ошибки устройств</div><div class="small" id="errinfo" style="margin:0 0 8px"></div>
 <div class="acts" style="margin-top:0"><button data-a="errshow">Показать</button><button data-a="errcopy">Копировать</button><button class="d" data-a="errclear">Очистить</button></div>
 <pre class="errbox" id="errbox" hidden></pre></div></details>
-<div class="acts"><button class="g" data-a="close">Закрыть</button><button class="d" data-a="logout">Выйти</button></div></dialog>
+</div></section>
+<div class="adfoot"><button class="g" data-a="close">Закрыть</button><button class="d" data-a="logout">🚪 Выйти из аккаунта</button></div></dialog>
 <dialog id="da"><form id="daf" autocomplete="on"><div id="accs" class="accs" hidden></div><h2 id="dah">Вход для руководителя</h2><input id="au" type="text" name="username" autocomplete="username" value="admin@vip.local" readonly aria-label="Логин" class="lgn"><input id="ap" type="password" name="password" placeholder="Пароль" autocomplete="current-password" aria-label="Пароль"><div class="acts"><button class="p" type="submit" data-a="login">Войти</button><button class="g" type="button" data-a="close">Отмена</button></div><p class="small">Пароль запоминается на этом устройстве: повторно вводить не придётся.</p></form></dialog>
 <dialog id="dimg" class="dimg"><h2>Заказ — лист A4</h2><div class="imw"><div class="imgbusy" id="imgbusy" hidden><i class="spin"></i><span>Готовлю лист A4…</span></div><img id="imgp" alt="Заказ на листе A4"></div><p class="small">Весь заказ на одной странице. «Поделиться» открывает WhatsApp, VK и другие приложения для отправки.</p><div class="acts"><button class="p" data-a="imgshare">📤 Поделиться</button><button data-a="imgpdf">📄 PDF A4</button></div><div class="acts"><button data-a="imgsave">⬇ Скачать</button><button data-a="imgcopy">📋 Копировать</button><button class="g" data-a="imgclose">Закрыть</button></div></dialog>
 <dialog id="dobe"><h2 id="obeh">Наблюдатель</h2><div class="lbl f">Имя (для входа и в запросах)</div><input id="oben" maxlength="40" autocomplete="off" placeholder="Например: Владелец, Официант Анна"><div class="lbl f">Пароль</div><input id="obep" type="password" autocomplete="new-password" placeholder="Пароль (от 6 символов)"><div class="small pwcur" id="obepc" hidden></div><div class="lbl f">Что может делать</div><select id="obem" aria-label="Режим"><option value="view">Только смотреть</option><option value="edit">Правки — с утверждением</option></select><div class="lbl f">Какие разделы видит</div><div class="obsec" id="obesec"><label class="chk"><input type="checkbox" data-obv="ord"> 🧾 Заказ и история заказов</label><label class="chk"><input type="checkbox" data-obv="prep"> ✅ Заготовки</label><label class="chk"><input type="checkbox" data-obv="bq"> 🎉 Банкеты</label><label class="chk"><input type="checkbox" data-obv="sched"> 📅 График и смены</label><label class="chk"><input type="checkbox" data-obv="wo"> 🗑️ Списание</label><label class="chk"><input type="checkbox" data-obv="recv"> 📦 Приёмка и «Не привезли»</label><label class="chk"><input type="checkbox" data-obv="inv"> 📋 Ревизия (смотреть)</label><label class="chk"><input type="checkbox" data-obv="invw"> ✎ Ревизия: вносить остатки вместе со мной</label></div><div class="lbl f">Доступ</div><label class="chk"><input type="checkbox" id="obeon" checked> Доступ включён</label><div class="acts"><button class="g" data-a="close">Закрыть</button><button class="p" data-a="obesave">Сохранить</button></div><div class="acts"><button class="d" id="obedel" data-a="obedel" hidden>Удалить наблюдателя</button></div></dialog>
