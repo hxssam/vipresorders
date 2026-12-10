@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="vip-ver" content="12.0.0">
+<meta name="vip-ver" content="12.1.0">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex,noai,noimageai">
 <meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="author" content="Башанди Хоссам">
@@ -134,11 +134,11 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 </section>
 <div class="seg gseg" id="gseg" hidden><button id="gsch" data-a="tab" data-id="sched">📅 График</button><button data-a="tab" data-id="cab" id="gcab">👤 Мой кабинет</button></div>
 <section id="vSched" hidden>
-<div class="card"><div class="lbl">Кто смотрит график</div><div class="chips" id="sfilter"></div></div>
+<div class="card" id="sfcard"><div class="lbl">Кто смотрит график</div><div class="chips" id="sfilter"></div></div>
 <div class="card"><div class="mh"><button class="g" data-a="smon" data-id="-1" aria-label="Назад">‹</button><b id="smt"></b><button class="g" data-a="smon" data-id="1" aria-label="Вперёд">›</button></div><div class="msum" id="smsum"></div><div class="dw"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div><div class="cal" id="sgrid"></div></div>
 <div class="card" id="scount"></div>
 <div class="acts" style="margin:0 0 8px"><button class="g" id="sbtn" data-a="sedit">✎ Править график</button></div>
-<div class="card" id="sedit" hidden><div class="lbl">Рабочие дни</div><div class="small" id="sedinfo" style="margin:0 0 8px"></div><div class="acts"><button class="p" data-a="sapply">Отметить выбранные дни буквой Р</button><button class="d" data-a="sclear">Убрать отметки</button></div></div>
+<div class="card" id="sedit" hidden><div class="lbl">Сотрудник</div><select id="sedwho" class="sedwho" aria-label="Сотрудник"></select><div class="lbl f">Рабочие дни</div><div class="small" id="sedinfo" style="margin:0 0 8px"></div><div class="acts"><button class="p" data-a="sapply">Отметить выбранные дни буквой Р</button><button class="d" data-a="sclear">Убрать отметки</button></div></div>
 <details class="card" id="slbox"><summary>Ближайшие смены</summary><div id="slist" style="margin-top:8px"></div></details>
 <div class="card" id="mebox"></div>
 </section>
