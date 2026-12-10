@@ -1,0 +1,822 @@
+{
+  "rules": {
+    "team": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || root.child('ob').child(auth.uid).child('on').val() == 1)",
+      ".write": "auth != null && auth.token.email == 'admin@vip.local'"
+    },
+    "catalog": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('ord').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('wo').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('recv').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('inv').val() != 0))",
+      "edits": {
+        ".write": "auth != null && auth.token.email == 'admin@vip.local'"
+      },
+      "hidden": {
+        ".write": "auth != null && auth.token.email == 'admin@vip.local'"
+      },
+      "custom": {
+        "$id": {
+          ".write": "(auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())) && (!data.exists() || (auth != null && auth.token.email == 'admin@vip.local'))"
+        }
+      },
+      "groups": {
+        "$id": {
+          ".write": "(auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())) && (!data.exists() || (auth != null && auth.token.email == 'admin@vip.local'))",
+          ".validate": "newData.hasChildren(['n'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          },
+          "e": {
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "orders": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('ord').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('recv').val() == 1))",
+      ".indexOn": [
+        "created"
+      ],
+      "$id": {
+        ".write": "(auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())) && (!data.exists() || newData.exists() || (auth != null && auth.token.email == 'admin@vip.local'))"
+      }
+    },
+    "prep": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('prep').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('bq').val() == 1))",
+      "$date": {
+        "$id": {
+          ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())"
+        }
+      }
+    },
+    "prepMeta": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('prep').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('bq').val() == 1))",
+      "$date": {
+        ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())"
+      }
+    },
+    "prepLibrary": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('prep').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('bq').val() == 1))",
+      ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())"
+    },
+    "prepPins": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('prep').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('bq').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('sched').val() == 1))",
+      ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())"
+    },
+    "writeoffs": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('wo').val() == 1))",
+      "$date": {
+        "$id": {
+          ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())"
+        }
+      }
+    },
+    "plan": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || root.child('ob').child(auth.uid).child('on').val() == 1)",
+      ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())"
+    },
+    "sched": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('sched').val() == 1))",
+      ".write": "auth != null && auth.token.email == 'admin@vip.local'"
+    },
+    "shifts": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('sched').val() == 1))",
+      ".write": "auth != null && auth.token.email == 'admin@vip.local'"
+    },
+    "meta": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || root.child('ob').child(auth.uid).child('on').val() == 1)",
+      ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())",
+      "proposals": {
+        ".write": "auth != null && ((root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('m').val() == 'edit'))",
+        ".validate": "newData.isNumber()"
+      },
+      "inv_s": {
+        ".write": "auth != null && (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('invw').val() == 1)"
+      },
+      "inv_a": {
+        ".write": "auth != null && (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('invw').val() == 1)"
+      }
+    },
+    "payroll": {
+      ".read": "auth != null && auth.token.email == 'admin@vip.local'",
+      ".write": "auth != null && auth.token.email == 'admin@vip.local'"
+    },
+    "inv": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('inv').val() != 0))",
+      ".write": "auth != null && (auth.token.email == 'admin@vip.local' || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('invw').val() == 1))",
+      "a": {
+        "$id": {
+          "r": {
+            ".validate": "newData.isString() && newData.val().length <= 120000"
+          }
+        }
+      }
+    },
+    "acct": {
+      "$key": {
+        ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())",
+        ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+        "in": {
+          "$date": {
+            ".write": "(auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())) && (root.child('acct').child($key).child('n').exists())",
+            ".validate": "$date.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+            "h": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 24"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "rt": {
+          "$id": {
+            ".write": "(auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())) && (root.child('acct').child($key).child('n').exists())",
+            ".validate": "$id.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['f','r','t'])",
+            "f": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+            },
+            "r": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "pm": {
+          "$id": {
+            ".write": "(auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())) && (root.child('acct').child($key).child('n').exists())",
+            ".validate": "$id.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['d','a','t','m'])",
+            "d": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+            },
+            "a": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 10000000"
+            },
+            "t": {
+              ".validate": "newData.isString() && (newData.val() == 'adv' || newData.val() == 'sal' || newData.val() == 'oth')"
+            },
+            "m": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}$/)"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "w": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "prepCats": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('prep').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('bq').val() == 1))",
+      ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+      "$id": {
+        ".validate": "newData.hasChildren(['n'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
+        },
+        "e": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "o": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "ttk": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('prep').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('bq').val() == 1))",
+      ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+      "on": {
+        ".validate": "newData.isNumber() && (newData.val() == 0 || newData.val() == 1)"
+      },
+      "seed": {
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99"
+      },
+      "al": {
+        "$h": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
+        }
+      },
+      "d": {
+        "$id": {
+          ".validate": "newData.hasChildren(['n'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+          },
+          "c": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "ld": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 14"
+          },
+          "nt": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "o": {
+            ".validate": "newData.isNumber()"
+          },
+          "i": {
+            "$cid": {
+              ".validate": "newData.hasChildren(['n', 'q', 'u'])",
+              "n": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+              },
+              "q": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000000"
+              },
+              "u": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 8"
+              },
+              "o": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "receipts": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('ord').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('recv').val() == 1))",
+      "$oid": {
+        ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())"
+      }
+    },
+    "errlog": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())",
+      ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+      "$dev": {
+        ".write": "(auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())) && ($dev.length <= 40)",
+        "$k": {
+          ".validate": "newData.hasChildren(['t', 'm']) && $k.length <= 20",
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "m": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "s": {
+            ".validate": "newData.isString() && newData.val().length <= 160"
+          },
+          "v": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "k": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "w": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "n": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "devices": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+      ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+      "$dev": {
+        ".write": "(auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())) && ($dev.length <= 40)",
+        ".validate": "newData.hasChildren(['t', 'v'])",
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "v": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "q": {
+          ".validate": "newData.isNumber()"
+        },
+        "u": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "c": {
+          "id": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "contacts": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+      ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+      "phones": {
+        "$id": {
+          ".validate": "newData.isString() && newData.val().length <= 24"
+        }
+      }
+    },
+    "notify": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+      ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+      "info": {
+        ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || root.child('ob').child(auth.uid).child('on').val() == 1)"
+      }
+    },
+    "access": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || root.child('ob').child(auth.uid).child('on').val() == 1)",
+      "obs": {
+        ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+        ".validate": "newData.hasChildren(['on'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "on": {
+          ".validate": "newData.isNumber()"
+        },
+        "mode": {
+          ".validate": "newData.val() == 'view' || newData.val() == 'edit'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "ep": {
+        ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+        ".validate": "newData.isNumber()"
+      },
+      "w": {
+        ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+        ".validate": "newData.isString() && newData.val().matches(/^https:\\/\\/[A-Za-z0-9.-]+$/)",
+        ".read": true
+      },
+      "ge": {
+        ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+        ".validate": "newData.isNumber()"
+      }
+    },
+    "proposals": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+      "$id": {
+        ".write": "auth != null && (auth.token.email == 'admin@vip.local' || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('m').val() == 'edit' && !data.exists() && newData.child('u').val() == auth.uid))",
+        ".validate": "newData.hasChildren(['m','p','t'])",
+        "m": {
+          ".validate": "newData.val() == 'PUT' || newData.val() == 'PATCH' || newData.val() == 'DELETE'"
+        },
+        "p": {
+          ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().matches(/^(prep|prepMeta|prepLibrary|prepPins|writeoffs|plan|orders|receipts|catalog|prepCats|draft)\\/.+/)"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "v": {
+          ".validate": "newData.isString() && newData.val().length <= 30000"
+        },
+        "by": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "d": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "g": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+        "s": {
+          ".validate": "newData.val() == 'ok' || newData.val() == 'no'"
+        },
+        "dt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        },
+        ".read": "auth != null && data.child('u').val() == auth.uid",
+        "u": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        }
+      }
+    },
+    "trash": {
+      ".read": "auth != null && auth.token.email == 'admin@vip.local'",
+      ".indexOn": [
+        "t"
+      ],
+      "$id": {
+        ".write": "(auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())) && (!data.exists() || (auth != null && auth.token.email == 'admin@vip.local'))",
+        ".validate": "newData.hasChildren(['p','t','v'])",
+        "p": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "v": {
+          ".validate": "newData.isString() && newData.val().length <= 100000"
+        },
+        "d": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "by": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "g": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "lk": {
+      ".read": "auth != null && auth.token.email == 'admin@vip.local'",
+      "$h": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+        ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{3,40}$/)"
+      }
+    },
+    "ok": {
+      ".read": "auth != null && auth.token.email == 'admin@vip.local'",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || auth.token.email == 'admin@vip.local')",
+        ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+        ".validate": "newData.hasChildren(['id','n'])",
+        "id": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "n": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "r": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "fn": {
+          "$fid": {
+            ".validate": "$fid.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['a', 'd', 't'])",
+            "a": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 10000000"
+            },
+            "d": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "c": {
+              ".validate": "newData.isString() && newData.val().length <= 8"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "ob": {
+      ".read": "auth != null && auth.token.email == 'admin@vip.local'",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || auth.token.email == 'admin@vip.local')",
+        ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+        ".validate": "newData.hasChildren(['n', 'al', 'm', 'on', 'v'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+        },
+        "al": {
+          ".validate": "newData.isString() && newData.val().matches(/^o[a-z0-9]{13}$/)"
+        },
+        "m": {
+          ".validate": "newData.val() == 'view' || newData.val() == 'edit'"
+        },
+        "on": {
+          ".validate": "newData.val() == 0 || newData.val() == 1"
+        },
+        "v": {
+          "ord": {
+            ".validate": "newData.val() == 0 || newData.val() == 1"
+          },
+          "prep": {
+            ".validate": "newData.val() == 0 || newData.val() == 1"
+          },
+          "bq": {
+            ".validate": "newData.val() == 0 || newData.val() == 1"
+          },
+          "sched": {
+            ".validate": "newData.val() == 0 || newData.val() == 1"
+          },
+          "wo": {
+            ".validate": "newData.val() == 0 || newData.val() == 1"
+          },
+          "recv": {
+            ".validate": "newData.val() == 0 || newData.val() == 1"
+          },
+          "inv": {
+            ".validate": "newData.val() == 0 || newData.val() == 1"
+          },
+          "invw": {
+            ".validate": "newData.val() == 0 || newData.val() == 1"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "push": {
+      "cfg": {
+        ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+        "pub": {
+          ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || root.child('ob').child(auth.uid).child('on').val() == 1)",
+          ".write": "auth != null && auth.token.email == 'bot@vip.local'",
+          ".validate": "newData.isString() && newData.val().length >= 80 && newData.val().length <= 100"
+        },
+        "rem": {
+          ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+          "sh": {
+            "on": {
+              ".validate": "newData.val() == 0 || newData.val() == 1"
+            },
+            "at": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+            },
+            "tx": {
+              ".validate": "newData.isString() && newData.val().length <= 150"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "h": {
+            "on": {
+              ".validate": "newData.val() == 0 || newData.val() == 1"
+            },
+            "at": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+            },
+            "tx": {
+              ".validate": "newData.isString() && newData.val().length <= 150"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "w": {
+            "on": {
+              ".validate": "newData.val() == 0 || newData.val() == 1"
+            },
+            "at": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+            },
+            "tx": {
+              ".validate": "newData.isString() && newData.val().length <= 150"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "c": {
+            "on": {
+              ".validate": "newData.val() == 0 || newData.val() == 1"
+            },
+            "at": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+            },
+            "tx": {
+              ".validate": "newData.isString() && newData.val().length <= 150"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "ev": {
+          ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+          "od": {
+            ".validate": "newData.val() == 0 || newData.val() == 1"
+          },
+          "bq": {
+            ".validate": "newData.val() == 0 || newData.val() == 1"
+          },
+          "ap": {
+            ".validate": "newData.val() == 0 || newData.val() == 1"
+          },
+          "er": {
+            ".validate": "newData.val() == 0 || newData.val() == 1"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "prv": {
+        ".read": "auth != null && auth.token.email == 'bot@vip.local'",
+        ".write": "auth != null && auth.token.email == 'bot@vip.local'"
+      },
+      "subs": {
+        ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+        "$sid": {
+          ".read": "auth != null && data.child('u').val() == auth.uid",
+          ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || (root.child('ok').child(auth.uid).exists() && newData.child('u').val() == auth.uid) || (!newData.exists() && data.child('u').val() == auth.uid))",
+          ".validate": "$sid.length <= 40 && newData.hasChildren(['ep', 'k', 'u', 't'])",
+          "ep": {
+            ".validate": "newData.isString() && newData.val().matches(/^https:\\/\\/.+/) && newData.val().length <= 700"
+          },
+          "k": {
+            "p256dh": {
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            },
+            "auth": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "u": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "c": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "r": {
+            ".validate": "newData.val() == 'adm' || newData.val() == 'cook'"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "pk": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "ua": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "v": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "out": {
+        ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+        ".indexOn": [
+          "at"
+        ],
+        "$id": {
+          ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || (root.child('ok').child(auth.uid).exists() && newData.child('k').val() == 'tm' && (newData.child('to').val() == 'me' || (newData.child('to').val() == 'team' && newData.child('ti').val().beginsWith('⏱'))) && newData.child('u').val() == auth.uid && (!data.exists() || data.child('u').val() == auth.uid)) || (root.child('ok').child(auth.uid).exists() && !newData.exists() && data.child('u').val() == auth.uid))",
+          ".validate": "$id.length <= 60 && newData.hasChildren(['at', 'ti'])",
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "ti": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "b": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "to": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "k": {
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          },
+          "u": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "by": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "lg": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "log": {
+        ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())",
+        ".indexOn": [
+          "t"
+        ],
+        "$id": {
+          ".write": "auth != null && auth.token.email == 'bot@vip.local'"
+        }
+      },
+      "dg": {
+        ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())",
+        ".write": "auth != null && auth.token.email == 'bot@vip.local'"
+      }
+    },
+    "pwv": {
+      ".read": "auth != null && auth.token.email == 'admin@vip.local'",
+      "$uid": {
+        ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.uid == $uid)",
+        ".validate": "newData.isString() && newData.val().length >= 6 && newData.val().length <= 64"
+      }
+    },
+    "act": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists())",
+      ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+      "$k": {
+        ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || (root.child('ok').child(auth.uid).exists() && !data.exists()))",
+        ".validate": "newData.hasChildren(['t', 'k', 'x']) && $k.length <= 20",
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "k": {
+          ".validate": "newData.isString() && newData.val().length <= 4"
+        },
+        "x": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "u": {
+          "id": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "ls": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+      "$id": {
+        ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists()) && $id.length <= 40",
+        ".validate": "newData.hasChildren(['t'])",
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "lg": {
+          ".validate": "newData.isNumber()"
+        },
+        "n": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "r": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "p": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "v": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

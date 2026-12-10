@@ -1,0 +1,46 @@
+# Автопубликация правил Firebase: при каждом изменении firebase-rules.json в main.
+# Один раз добавьте секрет FIREBASE_SERVICE_ACCOUNT (см. SETUP-AR.md, раздел «Автопубликация правил»).
+# Пока секрета нет — задача завершается без ошибки и просто напоминает об этом.
+name: Publish Firebase rules
+on:
+  push:
+    branches: [main]
+    paths: ['firebase-rules.json', '.github/workflows/firebase-rules.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: firebase-rules
+  cancel-in-progress: false
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    env:
+      FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      FB_PROJECT: viprestobarfakaz
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the secret
+        id: s
+        run: |
+          if [ -z "$FB_SA" ]; then
+            echo "::notice::FIREBASE_SERVICE_ACCOUNT is not set - Firebase rules were NOT published. Publish firebase-rules.json by hand or add the secret (SETUP-AR.md)."
+            echo "go=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.s.outputs.go == '1'
+        with:
+          node-version: 20
+      - name: Validate rules file
+        if: steps.s.outputs.go == '1'
+        run: node -e "const r=JSON.parse(require('fs').readFileSync('firebase-rules.json','utf8'));if(!r.rules)throw new Error('no rules key');console.log('rules JSON ok')"
+      - name: Deploy rules
+        if: steps.s.outputs.go == '1'
+        run: |
+          printf '%s' "$FB_SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          echo '{"database":{"rules":"firebase-rules.json"}}' > firebase.json
+          npx --yes firebase-tools@13 deploy --only database --project "$FB_PROJECT" --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"
