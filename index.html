@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="vip-ver" content="12.2.0">
+<meta name="vip-ver" content="13.0.0">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex,noai,noimageai">
 <meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="author" content="Башанди Хоссам">
@@ -69,17 +69,20 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <section id="vHome">
 <div class="hm-grid" id="hmTiles" aria-label="Сводка"></div>
 <div class="hm-al" id="hmAl"></div>
+<div id="hmAsk"></div>
 <h3 class="hm-h"><span>Быстрые действия</span></h3>
 <div class="hm-acts" id="hmActs"><button type="button" data-a="tab" data-id="order"><i>🧾</i><b>Новый заказ</b></button><button type="button" data-a="dvopen"><i>🚚</i><b>Привезли товар</b></button><button type="button" data-a="tab" data-id="writeoff"><i>🗑</i><b>Списать</b></button><button type="button" data-a="tab" data-id="prep"><i>📋</i><b>Заготовки</b></button></div>
 <h3 class="hm-h"><span>Смена</span></h3>
-<details class="card" id="shbox"><summary><span id="shtitle" class="wrapt">⏰ Завтра на смену</span></summary><div id="shlist" style="margin-top:8px"></div><div class="small" id="shhint"></div></details>
+<details class="card" id="shbox" open><summary><span id="shtitle" class="wrapt">⏰ Завтра на смену</span></summary><div id="shlist" style="margin-top:8px"></div><div class="small" id="shhint"></div></details>
+<section class="hl hl-hall" id="hmHall" aria-label="Доска почёта"></section>
+<section class="hl hl-fines" id="hmFines" aria-label="Штрафы и замечания"></section>
 <h3 class="hm-h" id="hmLiveH" hidden><span>Сейчас в приложении</span></h3>
 <div class="hm-live" id="hmLive" hidden></div>
 </section>
 <section id="vOrder" hidden>
 <div class="card">
 <div class="chips" id="cooks" aria-label="Кто заказывает"></div>
-<details class="dn" id="dnbox"><summary id="dnsum">📅 Поставка</summary><div class="lbl f">Дата поставки</div><button type="button" class="dp" id="date" data-dp data-title="Дата поставки" value="" aria-haspopup="dialog">Выберите дату</button><div class="lbl f">Заметка</div><textarea id="note" rows="1" placeholder="Необязательно" style="resize:none;overflow-y:auto"></textarea></details>
+<details class="dn" id="dnbox" open><summary id="dnsum">📅 Поставка</summary><div class="lbl f">Дата поставки</div><button type="button" class="dp" id="date" data-dp data-title="Дата поставки" value="" aria-haspopup="dialog">Выберите дату</button><div class="lbl f">Заметка</div><textarea id="note" rows="1" placeholder="Необязательно" style="resize:none;overflow-y:auto"></textarea></details>
 </div>
 <details class="card rcb" id="rcback" hidden></details>
 <details class="card live" id="livebox" hidden></details>
@@ -205,6 +208,9 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <div class="sht-f"><button class="p sn-main" id="snshare" data-a="snshare" disabled>⏳ Готовлю картинку…</button>
 <div class="sn-opt o4" role="group" aria-label="Другие способы"><button data-a="sncopy"><span class="oi" aria-hidden="true">📋</span><span class="ol">Копировать текст</span></button><button data-a="snimgonly" id="snio" disabled><span class="oi" aria-hidden="true">🖼</span><span class="ol">Только картинка</span></button><button data-a="snpdf" id="snpd" disabled><span class="oi" aria-hidden="true">📄</span><span class="ol">PDF A4</span></button><button data-a="snsave" id="snsv" disabled><span class="oi" aria-hidden="true">⬇</span><span class="ol">Скачать</span></button></div>
 <div class="sn-note" id="snnote">После отправки заказ сохранится в истории, а корзина очистится.</div></div></dialog>
+<dialog id="dhl" class="sht hld" aria-labelledby="hlh"><div class="sht-h"><h2 id="hlh">Профиль</h2><button type="button" class="dx dxh" tabindex="-1" data-a="close" aria-label="Закрыть">✕</button></div>
+<div class="sht-b"><div id="hlb"></div></div>
+<div class="sht-f hl-f" id="hlf"></div></dialog>
 <dialog id="dfn" class="sht" aria-labelledby="fnh"><div class="sht-h"><h2 id="fnh">⚠ Вам назначен штраф</h2><button type="button" class="dx dxh" tabindex="-1" data-a="close" aria-label="Закрыть">✕</button></div>
 <div class="sht-b"><div id="fnb"></div></div>
 <div class="sht-f"><button class="p sn-main" data-a="fnok">Понятно</button><div class="sn-opt o1"><button data-a="fncab">👤 Открыть кабинет</button></div></div></dialog>
