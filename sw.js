@@ -2,7 +2,7 @@
 // © 2026 Башанди Хоссам (hxssam). Все права защищены. [hx-ec8e589cc831-vip26]
 // 9.7: ВСЕ файлы приложения хранятся одним набором одной версии. Новая версия ставится только если index.html, app.js, styles.css и sw.js одной версии
 // (иначе установка отменяется и остаётся прежняя рабочая): так не бывает «половина старая, половина новая».
-const VERSION = '13.0.0';
+const VERSION = '13.1.0';
 const CACHE = 'vip-restobar-' + VERSION;
 const FILES = ['./index.html', './styles.css', './app.js', './config.js', './manifest.webmanifest', './logo.png', './logo-ink.png', './logo-gold.png', './logo-bronze.png', './fonts/Manrope.woff', './fonts/PlayfairDisplay.woff', './icons/icon-192.png', './icons/icon-512.png'];
 const OFFLINE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Нет связи</title><body style="font:18px system-ui;padding:32px;text-align:center"><h2>Нет интернета</h2><p>Приложение откроется, когда появится связь.</p><button style="font:inherit;padding:12px 24px" onclick="location.reload()">Обновить</button>';
@@ -85,20 +85,22 @@ self.addEventListener('push', event => {
     await self.registration.showNotification(String(d.ti || 'Кухня ВИАЙПИ'), {
       body: String(d.b || ''), icon: './icons/icon-192.png', badge: './icons/icon-192.png',
       tag: 'vip-' + (d.k || 'x') + '-' + String(d.ti || '').slice(0, 40), renotify: true, requireInteraction: d.ri === 1,
-      vibrate: d.k === 'tm' ? [400, 200, 400, 200, 800] : [200, 100, 200], timestamp: d.ts || Date.now(), data: {k: d.k || '', url: './'}
+      vibrate: d.k === 'tm' ? [400, 200, 400, 200, 800] : [200, 100, 200], timestamp: d.ts || Date.now(), data: {k: d.k || '', ti: String(d.ti || '').slice(0, 90), url: './'}
     });
   })());
 });
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const k = (event.notification.data && event.notification.data.k) || '';
+  const dd = event.notification.data || {};
+  const k = dd.k || '', ti = dd.ti || '';
   event.waitUntil((async () => {
     const cl = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
     for (const c of cl) {
-      try { await c.focus(); c.postMessage({type: 'vip-open', k}); return; } catch (e) {}
+      try { await c.focus(); c.postMessage({type: 'vip-open', k, ti}); return; } catch (e) {}
     }
-    if (self.clients.openWindow) await self.clients.openWindow('./');
+    // приложение закрыто: открываем сразу нужный раздел (страница читает #go=вид|заголовок)
+    if (self.clients.openWindow) await self.clients.openWindow('./#go=' + encodeURIComponent(k) + '|' + encodeURIComponent(ti));
   })());
 });
 

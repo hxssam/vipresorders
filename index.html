@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="vip-ver" content="13.0.0">
+<meta name="vip-ver" content="13.1.0">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex,noai,noimageai">
 <meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="author" content="Башанди Хоссам">
@@ -67,15 +67,15 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <button type="button" class="card actb" id="actb" data-a="actopen" aria-label="Открыть ленту действий" hidden></button>
 <div class="seg stkseg" id="stkseg" role="tablist" aria-label="Склад" hidden><button type="button" data-a="tab" data-id="recv" id="stkr">🚚 Приёмка</button><button type="button" data-a="tab" data-id="writeoff" id="stkw">🗑 Списание</button><button type="button" data-a="tab" data-id="inv" id="stki">📋 Ревизия</button></div>
 <section id="vHome">
+<section class="hm-sec hm-team" id="hmTeam" aria-label="Команда"></section>
 <div class="hm-grid" id="hmTiles" aria-label="Сводка"></div>
-<div class="hm-al" id="hmAl"></div>
-<div id="hmAsk"></div>
+<section class="hm-sec hm-att" id="hmAtt" aria-label="Требует внимания" hidden><h3 class="hm-h"><span>Требует внимания</span></h3><div class="hm-al" id="hmAl"></div><div id="hmAsk"></div></section>
 <h3 class="hm-h"><span>Быстрые действия</span></h3>
 <div class="hm-acts" id="hmActs"><button type="button" data-a="tab" data-id="order"><i>🧾</i><b>Новый заказ</b></button><button type="button" data-a="dvopen"><i>🚚</i><b>Привезли товар</b></button><button type="button" data-a="tab" data-id="writeoff"><i>🗑</i><b>Списать</b></button><button type="button" data-a="tab" data-id="prep"><i>📋</i><b>Заготовки</b></button></div>
 <h3 class="hm-h"><span>Смена</span></h3>
 <details class="card" id="shbox" open><summary><span id="shtitle" class="wrapt">⏰ Завтра на смену</span></summary><div id="shlist" style="margin-top:8px"></div><div class="small" id="shhint"></div></details>
-<section class="hl hl-hall" id="hmHall" aria-label="Доска почёта"></section>
-<section class="hl hl-fines" id="hmFines" aria-label="Штрафы и замечания"></section>
+<section class="hm-sec" id="hmHall" aria-label="Доска почёта"></section>
+<section class="hm-sec" id="hmFines" aria-label="Штрафы и замечания"></section>
 <h3 class="hm-h" id="hmLiveH" hidden><span>Сейчас в приложении</span></h3>
 <div class="hm-live" id="hmLive" hidden></div>
 </section>
