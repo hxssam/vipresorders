@@ -1164,6 +1164,19 @@
           ".validate": false
         }
       },
+      "ui": {
+        ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+        ".validate": "newData.hasChildren(['lb', 'wm'])",
+        "lb": {
+          ".validate": "newData.val() == 'p' || newData.val() == 'f'"
+        },
+        "wm": {
+          ".validate": "newData.val() == 0 || newData.val() == 1"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
       "clack": {
         "$cid": {
           ".write": "auth != null && (auth.token.email == 'admin@vip.local' || root.child('ok').child(auth.uid).child('id').val() == $cid)",
