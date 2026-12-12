@@ -1166,6 +1166,28 @@
           ".validate": false
         }
       }
+    },
+    "bqack": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local' || root.child('ok').child(auth.uid).exists() || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('prep').val() == 1) || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('bq').val() == 1))",
+      "$pid": {
+        ".write": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+        ".validate": "newData.hasChildren(['t', 's', 'n'])",
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "s": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "n": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "d": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
