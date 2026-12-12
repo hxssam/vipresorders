@@ -81,6 +81,12 @@
           "t": {
             ".validate": "newData.isNumber()"
           },
+          "m": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "au": {
+            ".validate": "newData.val() == 1"
+          },
           "$other": {
             ".validate": false
           }
@@ -131,6 +137,27 @@
             },
             "t": {
               ".validate": "newData.isNumber()"
+            },
+            "r": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200"
+            },
+            "rt": {
+              ".validate": "newData.isString() && newData.val().length <= 140"
+            },
+            "rk": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "o": {
+              ".validate": "newData.val() == 'm' || newData.val() == 'w' || newData.val() == 'f'"
+            },
+            "fi": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "fa": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 10000000"
+            },
+            "cz": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
             },
             "$other": {
               ".validate": false
@@ -904,6 +931,12 @@
           "lg": {
             ".validate": "newData.isNumber()"
           },
+          "go": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "ri": {
+            ".validate": "newData.val() == 1"
+          },
           "$other": {
             ".validate": false
           }
@@ -1029,6 +1062,9 @@
         },
         "$other": {
           ".validate": false
+        },
+        "v": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000"
         }
       },
       "ack": {
@@ -1043,6 +1079,9 @@
           },
           "n": {
             ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "p": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000"
           },
           "$other": {
             ".validate": false
@@ -1097,6 +1136,52 @@
           }
         }
       },
+      "pen": {
+        ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+        ".validate": "newData.hasChildren(['v', 'on'])",
+        "on": {
+          ".validate": "newData.val() == 0 || newData.val() == 1"
+        },
+        "v": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "th": {
+          ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 30"
+        },
+        "fa": {
+          ".validate": "newData.isNumber() && newData.val() >= 50 && newData.val() <= 100000"
+        },
+        "bs": {
+          ".validate": "newData.isNumber() && newData.val() >= 50 && newData.val() <= 100000"
+        },
+        "ex": {
+          ".validate": "newData.isNumber() && newData.val() >= 7 && newData.val() <= 365"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "clack": {
+        "$cid": {
+          ".write": "auth != null && (auth.token.email == 'admin@vip.local' || root.child('ok').child(auth.uid).child('id').val() == $cid)",
+          ".validate": "newData.hasChildren(['v', 't'])",
+          "v": {
+            ".validate": "newData.isNumber()"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
       "$other": {
         ".validate": false
       }
@@ -1137,6 +1222,9 @@
           },
           "$other": {
             ".validate": false
+          },
+          "v": {
+            ".validate": "newData.isNumber()"
           }
         },
         "fr": {
@@ -1183,6 +1271,40 @@
         },
         "d": {
           ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "seen": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || auth.token.email == 'bot@vip.local')",
+      "$uid": {
+        ".write": "auth != null && (auth.token.email == 'admin@vip.local' || (auth.uid == $uid && (root.child('ok').child(auth.uid).exists() || root.child('ob').child(auth.uid).child('on').val() == 1)))",
+        ".validate": "newData.hasChildren(['t', 'n'])",
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "n": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+        },
+        "k": {
+          ".validate": "newData.val() == 'c' || newData.val() == 'o'"
+        },
+        "rl": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "p": {
+          ".validate": "newData.isString() && newData.val().length <= 24"
+        },
+        "x": {
+          ".validate": "newData.val() == 1"
+        },
+        "v": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "c": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
         },
         "$other": {
           ".validate": false
