@@ -1173,6 +1173,9 @@
         "wm": {
           ".validate": "newData.val() == 0 || newData.val() == 1"
         },
+        "sh": {
+          ".validate": "newData.val() == 0 || newData.val() == 1"
+        },
         "$other": {
           ".validate": false
         }
