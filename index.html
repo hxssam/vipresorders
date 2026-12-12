@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="vip-ver" content="16.2.3">
+<meta name="vip-ver" content="16.3.0">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex,noai,noimageai">
 <meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="author" content="Башанди Хоссам">
@@ -11,7 +11,7 @@
 <meta name="vip-fp" content="hx-ec8e589cc831-vip26">
 <meta name="theme-color" content="#f6f1e5" media="not all">
 <meta name="theme-color" content="#09090c" media="all">
-<script>try{var d=document.documentElement,g=localStorage.getItem("vip3-gate"),r=localStorage.getItem("vip3-rt");if(g!=="\"2\""||!r||r==="\"\"")d.className+=" locked"}catch(e){document.documentElement.className+=" locked"}</script>
+<script>try{var d=document.documentElement,g=localStorage.getItem("vip3-gate"),r=localStorage.getItem("vip3-rt");if(g!=="\"2\""||!r||r==="\"\"")d.className+=" locked";var k=localStorage.getItem("vip3-kill");if(k&&k!=="null")d.className+=" killed"}catch(e){document.documentElement.className+=" locked"}</script>
 <script>try{var t=JSON.parse(localStorage.getItem("vip3-theme"));if(t!=="light"&&t!=="auto")t="dark";if(t!=="auto")document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -51,6 +51,15 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 </form>
 <p class="gfoot">🔒 Доступ выдаёт руководитель. Нет пароля — обратитесь к шефу.</p>
 <small id="gv" class="gver"></small>
+</main>
+</div>
+<div id="kill" role="alertdialog" aria-modal="true" aria-labelledby="klt" aria-describedby="kld">
+<main class="gcard kcard">
+<picture class="glogo"><source srcset="logo-gold.png" media="all"><img src="logo-bronze.png" width="52" height="68" alt="ВИАЙПИ" decoding="async"></picture>
+<div class="kcode" aria-hidden="true">403</div>
+<h1 id="klt">Доступ закрыт</h1>
+<p id="kld" class="kdesc">Учётная запись в приложении ВИАЙПИ РЕСТОБАР КУХНЯ удалена руководителем. Все данные на этом устройстве стёрты, вход невозможен.</p>
+<p class="kerr">Ошибка: ACCESS_REVOKED</p>
 </main>
 </div>
 <div class="w">
@@ -221,6 +230,15 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <dialog id="dpen" aria-labelledby="penh"><h2 id="penh">⚖ Минусы и штрафы</h2><p class="small" style="margin:0 0 8px">Минус ставится за нарушение правила кухни. Первое нарушение — предупреждение, повтор — автоматический штраф. Всё это повара увидят в правилах.</p><label class="chk"><input type="checkbox" id="penon"> Автоштрафы включены</label><div class="row2"><label><div class="lbl">Баллов минусов до штрафа</div><input id="penth" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="5"></label><label><div class="lbl">Штраф «копилки», ₽</div><input id="penfa" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="500"></label></div><div class="row2"><label><div class="lbl">База штрафа за повтор, ₽</div><input id="penbs" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="300"></label><label><div class="lbl">Минус живёт, дней</div><input id="penex" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="60"></label></div><p class="small" id="pensm" style="margin:8px 2px 0"></p><div class="pn-opt" data-nt="1"><div class="lbl">Как называть удержание из выплаты</div><div class="seg" role="radiogroup" aria-label="Название"><button type="button" role="radio" data-a="kuilb" data-id="p">Снижение премии</button><button type="button" role="radio" data-a="kuilb" data-id="f">Штраф</button></div><p class="small">«Снижение премии» — рекомендуемая формулировка для сотрудников по трудовому договору. Меняется во всём приложении и в уведомлениях.</p><label class="chk"><input type="checkbox" id="uiwm"> Водяной знак с именем и временем на экранах сотрудников</label><label class="chk"><input type="checkbox" id="uish"> Защита экрана: запрет копирования и печати, скрытие при сворачивании</label></div><div class="acts"><button class="g" data-a="kx" data-id="dpen">Отмена</button><button class="p" data-a="kpensave">Сохранить</button></div></dialog>
 <dialog id="dkf" aria-labelledby="kfh"><h2 id="kfh">Холодильник</h2><div class="row2"><label><div class="lbl">№</div><input id="kfno" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="1"></label><label style="flex:3"><div class="lbl">Название</div><input id="kfnm" maxlength="60" autocomplete="off" placeholder="Например: Мясо и птица"></label></div><div class="lbl f">Нужная температура, °C</div><div class="row2"><label><div class="lbl">От</div><input id="kflo" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="0"></label><label><div class="lbl">До</div><input id="kfhi" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="4"></label></div><div class="hl-ch kt-pre" role="group" aria-label="Быстрый выбор нормы"><button type="button" class="chip" data-a="kfpre" data-id="0|4">0…+4</button><button type="button" class="chip" data-a="kfpre" data-id="2|6">+2…+6</button><button type="button" class="chip" data-a="kfpre" data-id="2|8">+2…+8</button><button type="button" class="chip" data-a="kfpre" data-id="-25|-18">−25…−18</button></div><p class="small" style="margin:6px 2px 0">Если замер выйдет за эти границы — повар увидит красную отметку, а вы получите уведомление.</p><div class="acts"><button class="g" data-a="kx" data-id="dkf">Отмена</button><button class="p" data-a="kfsave">Сохранить</button></div><div class="acts"><button class="d" id="kfdel" data-a="kfdel" hidden>Удалить холодильник</button></div></dialog>
 <dialog id="dke" aria-labelledby="keh"><h2 id="keh">Список</h2><p class="small" id="kep" style="margin:0 0 8px"></p><textarea id="ket" rows="14" spellcheck="true" aria-label="Список, по строке на пункт"></textarea><button type="button" class="g ke-def" data-a="kdef">↺ Подставить стандартный текст</button><div class="acts"><button class="g" data-a="kx" data-id="dke">Отмена</button><button class="p" data-a="kesave">Сохранить</button></div></dialog>
+<dialog id="dkak" aria-labelledby="akh"><h2 id="akh">📄 Акт + объяснительная</h2><p class="small" style="margin:0 0 8px">Документы по ст. 193 ТК РФ: акт о нарушении, требование объяснения, бланк объяснительной и (на случай отказа) акт об отказе. Распечатайте и подпишите.</p>
+<div class="lbl">Сотрудник</div><select id="akc" aria-label="Сотрудник"></select>
+<div class="row2"><label><div class="lbl">Дата нарушения</div><input id="akd" type="date" aria-label="Дата нарушения"></label><label><div class="lbl">Время</div><input id="akt" type="time" aria-label="Время нарушения"></label></div>
+<div class="lbl f">Правило кухни</div><select id="akr" aria-label="Нарушенное правило"></select>
+<div class="lbl f">Что произошло (как будет в акте)</div><textarea id="akx" rows="4" maxlength="700" aria-label="Описание нарушения" placeholder="Коротко и по фактам: что, где, когда"></textarea>
+<div class="lbl f">Свидетели (необязательно)</div><input id="akw1" maxlength="60" autocomplete="off" placeholder="Свидетель 1: Ф. И. О." aria-label="Свидетель 1"><input id="akw2" maxlength="60" autocomplete="off" placeholder="Свидетель 2: Ф. И. О." aria-label="Свидетель 2" style="margin-top:6px">
+<div class="row2"><label style="flex:3"><div class="lbl f">Составил (шеф-повар)</div><input id="akch" maxlength="60" autocomplete="off" aria-label="Кто составил акт"></label><label><div class="lbl f">№ акта</div><input id="akn" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Номер акта"></label></div>
+<p class="small" style="margin:8px 2px 0">Сроки: объяснение — 2 рабочих дня; взыскание (замечание, выговор) — не позднее месяца со дня, когда вы узнали о нарушении (ст. 193 ТК РФ).</p>
+<div class="acts"><button class="g" data-a="kx" data-id="dkak">Отмена</button><button class="p" data-a="aktgo">Создать PDF</button></div></dialog>
 <dialog id="dkn" aria-labelledby="knh"><h2 id="knh">💌 Благодарность команде</h2><div class="lbl">Повод</div><div class="hl-ch kt-pre" id="knt" role="group"></div><div class="lbl f">Заголовок</div><input id="knti" maxlength="100" autocomplete="off" placeholder="Например: Банкет — на отлично!"><div class="lbl f">Текст</div><textarea id="kntx" rows="7" maxlength="1200" aria-label="Текст благодарности" placeholder="Скажите команде то, что чувствуете"></textarea><p class="small" style="margin:6px 2px 0">Повара увидят это поздравление при входе в приложение и получат уведомление. Текст можно изменить.</p><div class="acts"><button class="g" data-a="kx" data-id="dkn">Отмена</button><button class="p" data-a="kthsend">Отправить</button></div></dialog>
 <dialog id="dfn" class="sht wm" aria-labelledby="fnh"><div class="sht-h"><h2 id="fnh">⚠ Вам назначен штраф</h2><button type="button" class="dx dxh" tabindex="-1" data-a="close" aria-label="Закрыть">✕</button></div>
 <div class="sht-b"><div id="fnb"></div></div>
