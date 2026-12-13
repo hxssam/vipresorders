@@ -208,6 +208,21 @@
             ".validate": false
           }
         }
+      },
+      "lb": {
+        ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+        "$k": {
+          ".validate": "newData.hasChildren(['h']) && newData.child('h').isNumber() && newData.child('h').val() >= 1 && newData.child('h').val() <= 8760",
+          "h": {
+            ".validate": "newData.isNumber()"
+          },
+          "b": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     },
     "orders": {
@@ -678,6 +693,9 @@
         },
         "pay": {
           ".validate": "newData.val() == 0 || newData.val() == 1"
+        },
+        "gx": {
+          ".validate": "newData.isNumber() && (newData.val() == 0 || newData.val() == 1)"
         },
         "$other": {
           ".validate": false
@@ -1204,6 +1222,63 @@
           }
         }
       },
+      "tasks": {
+        "btn": {
+          ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+          "$id": {
+            ".validate": "newData.hasChildren(['n']) && $id.matches(/^[A-Za-z0-9_-]{1,24}$/)",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+            },
+            "e": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "o": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "job": {
+          "$id": {
+            ".write": "auth != null && auth.token.email == 'admin@vip.local'",
+            ".validate": "newData.hasChildren(['t', 'n']) && $id.matches(/^[A-Za-z0-9_-]{1,24}$/)",
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+            },
+            "e": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "by": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "d": {
+              ".validate": "newData.hasChildren(['t', 'w']) && (auth.token.email == 'admin@vip.local' || newData.child('t').val() <= now + 120000)",
+              "t": {
+                ".validate": "newData.isNumber()"
+              },
+              "w": {
+                ".validate": "newData.isString() && newData.val().length <= 60"
+              },
+              "c": {
+                ".validate": "newData.isString() && newData.val().length <= 60"
+              },
+              "$other": {
+                ".validate": false
+              },
+              ".write": "auth != null && root.child('ok').child(auth.uid).exists() && !data.exists() && newData.exists()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
       "$other": {
         ".validate": false
       }
@@ -1373,6 +1448,12 @@
             "$other": {
               ".validate": false
             }
+          },
+          "mn": {
+            ".validate": "newData.isNumber() && newData.val() == 1"
+          },
+          "fg": {
+            ".validate": "newData.isNumber() && newData.val() == 1"
           },
           "$other": {
             ".validate": false
