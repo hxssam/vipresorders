@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="vip-ver" content="16.3.0">
+<meta name="vip-ver" content="16.5.0">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex,noai,noimageai">
 <meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="author" content="Башанди Хоссам">
@@ -82,6 +82,7 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <section class="hm-sec hm-seen" id="hmSeen" aria-label="Кто в приложении" hidden></section>
 <section class="hm-sec hm-att" id="hmAtt" aria-label="Требует внимания" hidden><h3 class="hm-h"><span>Требует внимания</span></h3><div class="hm-al" id="hmAl"></div><div id="hmAsk"></div></section>
 <section class="hm-sec hm-kit" id="hmKit" aria-label="Кухня" hidden></section>
+<section class="hm-sec hm-kit" id="hmTl" aria-label="Журналы и заявки" hidden></section>
 <div class="hm-grid" id="hmTiles" aria-label="Сводка"></div>
 <div class="hm-acts" id="hmActs" aria-label="Быстрые действия"><button type="button" data-a="tab" data-id="order"><i>🧾</i><b>Заказ</b></button><button type="button" data-a="dvopen"><i>🚚</i><b>Приёмка</b></button><button type="button" data-a="tab" data-id="writeoff"><i>🗑</i><b>Списать</b></button><button type="button" data-a="tab" data-id="prep"><i>📋</i><b>Заготовки</b></button></div>
 <details class="card" id="shbox" open><summary><span id="shtitle" class="wrapt">⏰ Завтра на смену</span></summary><div id="shlist" style="margin-top:8px"></div><div class="small" id="shhint"></div></details>
@@ -90,6 +91,7 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <h3 class="hm-h" id="hmLiveH" hidden><span>Сейчас в приложении</span></h3>
 <div class="hm-live" id="hmLive" hidden></div>
 <input type="file" id="phin" accept="image/*" hidden tabindex="-1" aria-hidden="true">
+<input type="file" id="phx" accept="image/*" capture="environment" hidden tabindex="-1" aria-hidden="true">
 </section>
 <section id="vOrder" hidden>
 <div class="card">
@@ -163,7 +165,7 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 </section>
 <section id="vWriteoff" hidden>
 <div class="card"><div class="lbl">Дата списания</div><button type="button" class="dp" id="woDate" data-dp data-title="Дата списания" value="" aria-haspopup="dialog">Выберите дату</button><div class="small">✓ — оформлено. Записи без ✓ переносятся на следующий день.</div></div>
-<section class="card"><div class="lbl"><span>Списано за выбранный день</span><small id="wocount"></small></div><div class="acts wo-share-actions" style="margin:0 0 10px"><button class="p" id="wocopy" data-a="wocopy" disabled>📋 Копировать списание</button><button id="woshare" data-a="woshare" disabled hidden>↗ Отправить списание</button></div><div id="wobk"></div><div id="wolog"></div></section>
+<section class="card"><div class="lbl"><span>Списано за выбранный день</span><small id="wocount"></small></div><div class="acts wo-share-actions" style="margin:0 0 10px"><button class="p" id="wocopy" data-a="wocopy" disabled>📋 Копировать списание</button><button id="woshare" data-a="woshare" disabled hidden>↗ Отправить списание</button><button class="g" id="woa" data-a="woan" hidden>📊 Итоги списаний</button></div><div id="wobk"></div><div id="wolog"></div></section>
 <div class="sticky"><div class="sr"><input id="woq" type="search" placeholder="Найти товар для списания…" autocomplete="off"></div><div class="chips" id="wocats" style="margin-top:8px"></div><div class="small" id="wocatalogcount"></div></div>
 <div id="woproducts"></div>
 </section>
@@ -219,6 +221,27 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <dialog id="dkit" class="sht kit" aria-labelledby="kith"><div class="sht-h"><h2 id="kith">Кухня</h2><button type="button" class="dx dxh" tabindex="-1" data-a="close" aria-label="Закрыть">✕</button></div>
 <div class="sht-b"><div class="kt-tabs" id="kitabs" role="group" aria-label="Разделы кухни"></div><div id="kitb"></div></div>
 <div class="sht-f kt-f2" id="kitf" hidden></div></dialog>
+<dialog id="dtl" class="sht kit" aria-labelledby="tlh"><div class="sht-h"><h2 id="tlh">Журналы и этикетки</h2><button type="button" class="dx dxh" tabindex="-1" data-a="close" aria-label="Закрыть">✕</button></div>
+<div class="sht-b"><div class="kt-tabs" id="tltabs" role="group" aria-label="Разделы"></div>
+<div id="tllb" hidden><p class="kt-lead">Наклейте этикетку на каждую ёмкость: что это, когда сделано и до какого времени годно.</p>
+<div class="lbl">Что наклеиваем</div><div class="hl-ch" id="tlk" role="group" aria-label="Тип этикетки"></div>
+<div class="lbl f">Продукт или блюдо</div><input id="tlp" maxlength="40" list="tlpl" autocomplete="off" placeholder="Например: Соус цезарь" aria-label="Продукт или блюдо"><datalist id="tlpl"></datalist><div class="hl-ch tl-rc" id="tlr" role="group" aria-label="Недавние"></div>
+<div class="lbl f">Срок годности</div><div class="hl-ch" id="tlhh" role="group" aria-label="Срок годности"></div>
+<div class="row2"><label><div class="lbl">Другой срок, часов</div><input id="tlhx" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="например 36"></label><label><div class="lbl">Копий</div><select id="tln" aria-label="Копий"></select></label></div>
+<div class="row2"><label><div class="lbl">Изготовлено</div><input id="tlm" type="datetime-local"></label><label><div class="lbl">Размер этикетки</div><select id="tls" aria-label="Размер этикетки"></select></label></div>
+<div class="tl-pv"><canvas id="tlcv" width="400" height="300" aria-label="Предпросмотр этикетки"></canvas></div><p class="small" id="tlex" style="margin:0 0 6px"></p>
+<h4 class="kt-h">Печатали сегодня</h4><div id="tllg"></div></div>
+<div id="tlb"></div></div>
+<div class="sht-f kt-f2" id="tlf" hidden></div></dialog>
+<dialog id="djf" aria-labelledby="djfh"><h2 id="djfh">Запись</h2><div id="djfb"></div><div class="acts"><button class="g" data-a="kx" data-id="djf">Отмена</button><button class="p" data-a="jfsave">Записать</button></div></dialog>
+<dialog id="dwoa" class="sht kit" aria-labelledby="woah"><div class="sht-h"><h2 id="woah">📊 Итоги списаний</h2><button type="button" class="dx dxh" tabindex="-1" data-a="kx" data-id="dwoa" aria-label="Закрыть">✕</button></div>
+<div class="sht-b"><div class="hl-ch" id="woap" role="group" aria-label="Период"><button type="button" class="chip on" data-a="woaper" data-id="7" aria-pressed="true">7 дней</button><button type="button" class="chip" data-a="woaper" data-id="14" aria-pressed="false">14 дней</button><button type="button" class="chip" data-a="woaper" data-id="30" aria-pressed="false">30 дней</button></div><div id="woab"></div></div>
+<div class="sht-f kt-f2"><button class="p" id="woapdf" data-a="woapdf" disabled>📄 PDF</button></div></dialog>
+<dialog id="dkpg" class="sht kit" aria-labelledby="kpgh"><div class="sht-h"><h2 id="kpgh">📷 Фото закрытия</h2><button type="button" class="dx dxh" tabindex="-1" data-a="kx" data-id="dkpg" aria-label="Закрыть">✕</button></div>
+<div class="sht-b"><div class="hl-ch" id="kpgd" role="group" aria-label="День"></div><div id="kpgb"></div></div></dialog>
+<dialog id="drq" class="sht kit" aria-labelledby="rqh"><div class="sht-h"><h2 id="rqh">🔁 Заявки</h2><button type="button" class="dx dxh" tabindex="-1" data-a="kx" data-id="drq" aria-label="Закрыть">✕</button></div>
+<div class="sht-b"><div id="rqb"></div></div><div class="sht-f kt-f2" id="rqf" hidden></div></dialog>
+<dialog id="drf" aria-labelledby="drfh"><h2 id="drfh">Заявка</h2><div id="drfb"></div><div class="acts"><button class="g" data-a="kx" data-id="drf">Отмена</button><button class="p" data-a="rqsave">Отправить</button></div></dialog>
 <dialog id="dkr" class="sht kit wm" aria-labelledby="krh"><div class="sht-h"><h2 id="krh">📜 Правила кухни</h2><button type="button" class="dx dxh" tabindex="-1" data-a="krlater" aria-label="Позже">✕</button></div>
 <div class="sht-b"><div id="krb"></div></div>
 <div class="sht-f kt-f2"><button class="p" data-a="kack">Ознакомлен(а), буду соблюдать</button><button class="g" data-a="krlater">Позже</button></div></dialog>
