@@ -1464,6 +1464,109 @@
     "payv": {
       ".read": "auth != null && (auth.token.email == 'admin@vip.local' || root.child('ok').child(auth.uid).child('pay').val() == 1 || (root.child('ob').child(auth.uid).child('on').val() == 1 && root.child('ob').child(auth.uid).child('v').child('pay').val() == 1))",
       ".write": "auth != null && auth.token.email == 'admin@vip.local'"
+    },
+    "lbq": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || root.child('ok').child(auth.uid).exists())",
+      "$id": {
+        ".write": "auth != null && (auth.token.email == 'admin@vip.local' || root.child('ok').child(auth.uid).exists())",
+        ".validate": "!newData.exists() || ($id.matches(/^[A-Za-z0-9_-]{4,30}$/) && newData.hasChildren(['t','st']))",
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "st": {
+          ".validate": "newData.isString() && newData.val().matches(/^(new|go|ok|err)$/)"
+        },
+        "by": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "dv": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "em": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "sz": {
+          "w": {
+            ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 60"
+          },
+          "h": {
+            ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 200"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "it": {
+          "$i": {
+            "c": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50"
+            },
+            "s": {
+              "fmt": {
+                ".validate": "newData.isString() && newData.val().length <= 6"
+              },
+              "badge": {
+                ".validate": "newData.isString() && newData.val().length <= 14"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 80"
+              },
+              "made": {
+                ".validate": "newData.isNumber()"
+              },
+              "exp": {
+                ".validate": "newData.isNumber()"
+              },
+              "tm": {
+                ".validate": "newData.isBoolean()"
+              },
+              "cook": {
+                ".validate": "newData.isString() && newData.val().length <= 60"
+              },
+              "brand": {
+                ".validate": "newData.isString() && newData.val().length <= 20"
+              },
+              "note": {
+                ".validate": "newData.isString() && newData.val().length <= 60"
+              },
+              "logo": {
+                ".validate": "newData.isBoolean()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "lbs": {
+      ".read": "auth != null && (auth.token.email == 'admin@vip.local' || root.child('ok').child(auth.uid).exists())",
+      "$dv": {
+        ".write": "auth != null && (auth.token.email == 'admin@vip.local' || root.child('ok').child(auth.uid).exists())",
+        ".validate": "!newData.exists() || newData.hasChildren(['t'])",
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "n": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "by": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "ok": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
