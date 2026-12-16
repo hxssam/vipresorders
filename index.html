@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="vip-ver" content="17.4.2">
+<meta name="vip-ver" content="17.5.0">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex,noai,noimageai">
 <meta name="googlebot" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="author" content="Башанди Хоссам">
@@ -100,7 +100,7 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <details class="dn" id="dnbox" open><summary id="dnsum">📅 Поставка</summary><div class="lbl f">Дата поставки</div><button type="button" class="dp" id="date" data-dp data-title="Дата поставки" value="" aria-haspopup="dialog">Выберите дату</button><div class="lbl f">Заметка</div><textarea id="note" rows="1" placeholder="Необязательно" style="resize:none;overflow-y:auto"></textarea></details>
 </div>
 <details class="card rcb" id="rcback" hidden></details>
-<details class="card live" id="livebox" hidden></details>
+<details class="card live" id="livebox" hidden></details> <div id="dzbar" hidden></div>
 
 <div class="sticky">
 <div class="sr"><input id="q" type="search" placeholder="Найти товар…" autocomplete="off"><button class="p" data-a="newp">＋ Товар</button></div>
@@ -183,7 +183,7 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <div class="sht-b"><p class="small dv-hint" id="dvh3"></p><input id="dvq" class="dv-q" type="search" inputmode="search" enterkeyhint="search" placeholder="🔍 Найти товар…" autocomplete="off" autocapitalize="off" aria-label="Найти товар"><div id="dvc" class="dv-cats" role="group" aria-label="Категории"></div><div id="dvl"></div></div>
 <div class="sht-f dvf"><div class="dv-sum" id="dvsum" role="status"></div><div class="dv-ac"><button type="button" class="g" data-a="dvall">☑ Все</button><button type="button" class="g" data-a="dvnone">Снять</button><button type="button" class="d" id="dvnot" data-a="dvnot" disabled>✕ Не привезут</button></div><button type="button" class="p sn-main" id="dvgo" data-a="dvgo" disabled>✓ Принять</button></div></dialog>
 <dialog id="dr" class="sht" aria-labelledby="drh"><div class="sht-h"><h2 id="drh">Проверка заказа</h2><button type="button" class="dx dxh" tabindex="-1" data-a="close" aria-label="Закрыть">✕</button></div>
-<div class="sht-b"><div class="rv-meta" id="rvm"></div><div id="rb"></div><div class="rv-sum" id="rvsum"></div><div class="lbl" style="margin-top:12px">Повар</div><div id="rc" style="font-weight:700"></div></div>
+<div class="sht-b"><div class="rv-meta" id="rvm"></div><div id="rvdz" hidden></div><div id="rb"></div><div class="rv-sum" id="rvsum"></div><div class="lbl" style="margin-top:12px">Повар</div><div id="rc" style="font-weight:700"></div></div>
 <div class="sht-f"><button class="p sn-main" data-a="copy">📤 Отправить…</button><div class="sn-opt"><button data-a="save">💾 Сохранить</button><button class="d" data-a="clear">🗑 Очистить</button></div><div class="sn-note">Дальше выберите, что отправить, и поделитесь текстом вместе с картинкой A4.</div></div></dialog>
 
 <dialog id="dcl" class="sendp"><h2>Что отправить?</h2><div class="small sph">Отметьте, что войдёт в сообщение и в картинку A4. Выбор запоминается на сегодня.</div><div class="spk"><label class="lbl" for="sdck">👨‍🍳 Повар</label><select id="sdck" data-a="sdcook" aria-label="Повар"></select></div><div id="sdl" class="spl"></div><div id="sdc" class="spc" hidden><div class="spt">🔒 Закрытие кухни · <b id="cprog"></b></div><div id="clist" class="clg"></div></div><div class="acts"><button class="g" data-a="clno">Назад</button><button class="p" id="cgo" data-a="clgo" disabled>Далее — проверить сообщение</button></div></dialog>
@@ -289,7 +289,7 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <div class="chips wrap" id="dsl"><button class="chip" data-a="dsset" data-id="0">00:00 · полночь</button><button class="chip" data-a="dsset" data-id="3">03:00</button><button class="chip" data-a="dsset" data-id="5">05:00</button><button class="chip" data-a="dsset" data-id="6">06:00</button></div>
 <div class="lbl f">Часы работы кухни</div>
 <div class="small" style="margin:0 0 8px">Показываются в блоке «Завтра». Закрытие ночью (например, 02:00 или 05:00) относится к тому же рабочему дню.</div>
-<div class="hrs"><div class="hr1"><b>Вс–Чт</b><input id="hwo" data-tm data-hr="hw" inputmode="numeric" maxlength="5" placeholder="12:00" aria-label="Открытие, воскресенье–четверг"><span>—</span><input id="hwc" data-tm data-hr="hw" inputmode="numeric" maxlength="5" placeholder="02:00" aria-label="Закрытие, воскресенье–четверг"></div><div class="hr1"><b>Пт, Сб</b><input id="hfo" data-tm data-hr="hf" inputmode="numeric" maxlength="5" placeholder="12:00" aria-label="Открытие, пятница и суббота"><span>—</span><input id="hfc" data-tm data-hr="hf" inputmode="numeric" maxlength="5" placeholder="05:00" aria-label="Закрытие, пятница и суббота"></div></div></div></details>
+<div class="hrs"><div class="hr1"><b>Вс–Чт</b><input autocomplete="off" id="hwo" data-tm data-hr="hw" inputmode="numeric" maxlength="5" placeholder="12:00" aria-label="Открытие, воскресенье–четверг"><span>—</span><input autocomplete="off" id="hwc" data-tm data-hr="hw" inputmode="numeric" maxlength="5" placeholder="02:00" aria-label="Закрытие, воскресенье–четверг"></div><div class="hr1"><b>Пт, Сб</b><input autocomplete="off" id="hfo" data-tm data-hr="hf" inputmode="numeric" maxlength="5" placeholder="12:00" aria-label="Открытие, пятница и суббота"><span>—</span><input autocomplete="off" id="hfc" data-tm data-hr="hf" inputmode="numeric" maxlength="5" placeholder="05:00" aria-label="Закрытие, пятница и суббота"></div></div></div></details>
 </div></section>
 <section class="adgrp" id="adg3"><div class="adg"><span aria-hidden="true">📲</span>Связь и устройства</div>
 <div class="adlist"><details class="adm" id="adN"><summary><span class="ai" aria-hidden="true">🔔</span><b>Уведомления</b><small id="adsN"></small></summary><div class="adb">
@@ -413,6 +413,7 @@ var chk=function(){if(!W.__vipBoot)W.__vipHeal('boot')};addEventListener('load',
 <div class="small" style="margin:8px 0">Файл — «Резервная копия (JSON)» с сайта предзаказов (цены не переносятся). Цех блюда решает, в какой группе оно стоит в «Заготовках».</div>
 <input id="mnq" type="search" placeholder="🔎 Найти блюдо…" autocomplete="off" aria-label="Поиск по меню">
 <div id="mnl"></div></div></dialog>
+<dialog id="dpnt"><h2>📝 Заметка к блюду</h2><div class="small" id="pntn" style="margin:0 0 10px;font-weight:700"></div><div id="pntw" hidden style="margin:0 0 10px"></div><textarea id="pntx" rows="3" maxlength="160" placeholder="Например: 6 порций — подать на 2 блюдах" aria-label="Заметка к блюду"></textarea><div class="lbl" style="margin:12px 0 6px">Быстро добавить</div><div class="chips wrap" id="pntc"></div><div class="small" style="margin-top:8px">Заметку видят все повара — в заготовках банкета, под блюдом.</div><div class="acts"><button class="p" data-a="pnsave">Сохранить</button><button class="g" data-a="close">Отмена</button><button class="d" data-a="pnclr">Убрать</button></div></dialog>
 <dialog id="dsv"><h2>Время подачи</h2><div class="small" id="svn" style="margin:0 0 10px;font-weight:700"></div><input id="svt" data-tm inputmode="numeric" maxlength="5" placeholder="19:30" autocomplete="off" enterkeyhint="done" aria-label="Время подачи"><div class="lbl" style="margin:12px 0 6px">Быстрый выбор</div><div class="chips wrap" id="svq"></div><div class="acts"><button class="p" data-a="svsave">Сохранить</button><button class="g" data-a="close">Отмена</button><button class="d" data-a="svclr">Убрать</button></div></dialog>
 <dialog id="dgs"><h2>Сколько гостей?</h2><input id="gsn" inputmode="numeric" placeholder="например, 80" autocomplete="off"><div class="small">Все заготовки «по числу гостей» в этот день пересчитаются автоматически.</div><div class="acts"><button class="p" data-a="gstsave">Сохранить</button><button class="g" data-a="close">Отмена</button></div></dialog>
 <dialog id="dpid" class="pidd" aria-labelledby="pidh"><h2 id="pidh">Пароль</h2><div class="small" style="margin:0 0 8px">Введите свой пароль. Он запомнится на этом телефоне — повторно вводить не придётся.</div><form id="pidf" autocomplete="on" onsubmit="return false"><input id="pidv" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Пароль" enterkeyhint="go"><div class="pide" id="pide" role="alert"></div><div class="acts"><button class="g" type="button" data-a="pidno">Отмена</button><button class="p" type="submit" id="pidgo" data-a="pidgo">Войти</button></div></form></dialog>
